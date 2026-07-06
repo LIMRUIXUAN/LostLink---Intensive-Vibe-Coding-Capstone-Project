@@ -78,6 +78,25 @@ async def public_preview(payload: PublicPreviewRequest):
     return {"public_preview": redact_public_text(payload.description, payload.category)}
 
 
+@app.get("/api/public/landing-stats")
+async def public_landing_stats():
+    with connect() as db:
+        returned_count = db.execute(
+            "SELECT COUNT(*) as count FROM found_items WHERE custody_status = 'RELEASED'"
+        ).fetchone()["count"]
+        
+        recent_row = db.execute(
+            "SELECT id, category, public_description, custody_status FROM found_items WHERE custody_status = 'IN_CUSTODY' ORDER BY created_at DESC LIMIT 1"
+        ).fetchone()
+        
+        recent_item = dict(recent_row) if recent_row else None
+        
+    return {
+        "total_returned": returned_count,
+        "recent_item": recent_item
+    }
+
+
 @app.get("/api/found-reports/{item_id}")
 async def get_found_report(item_id: str, principal: Principal = Depends(current_principal)):
     with connect() as db:

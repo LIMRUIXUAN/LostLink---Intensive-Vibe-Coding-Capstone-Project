@@ -6,11 +6,11 @@ import { usePathname } from "next/navigation";
 export function Header() {
   const pathname = usePathname();
   if (pathname.startsWith("/staff") || pathname.startsWith("/admin")) {
-    return <header className="site-header staff-header"><Link href="/staff" className="brand"><span aria-hidden>⌁</span> LostLink Staff</Link><div><strong>Campus Security · Main Desk</strong> <span className="status status-info">Demo staff</span></div></header>;
+    return <header className="site-header staff-header"><Link href="/staff" className="brand"><span>🔍</span> LostLink Staff</Link><div><strong>Campus Security · Main Desk</strong> <span className="status status-info">Demo staff</span></div></header>;
   }
   return (
     <header className="site-header">
-      <Link href="/" className="brand" aria-label="LostLink home"><span aria-hidden>⌁</span> LostLink</Link>
+      <Link href="/" className="brand" aria-label="LostLink home"><span>🔍</span> LostLink</Link>
       <nav aria-label="Primary navigation">
         <Link href="/#how">How it works</Link>
         <Link href="/reports">Track report or claim</Link>
