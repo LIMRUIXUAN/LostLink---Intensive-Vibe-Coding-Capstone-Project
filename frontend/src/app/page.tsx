@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
+import { AppLink, Icon, SurfaceCard } from "@/components/ui";
 
 interface LandingStats {
   total_returned: number;
@@ -37,17 +37,18 @@ export default function HomePage() {
       <section className="hero-grid page-shell">
         <div className="hero-text">
           <p className="eyebrow">Campus recovery with chain of custody</p>
-          <h1>Report safely. Recover through staff.</h1>
+          <h1>Find and recover campus property safely.</h1>
           <p className="lede">
             LostLink helps students report lost or found property without exposing private proof, arranging unsafe meetups, or treating a report as custody.
           </p>
 
           <div className="hero-actions">
-            <Link className="button primary" href="/lost/new">I lost something</Link>
-            <Link className="button secondary" href="/found/new">I found something</Link>
+            <AppLink href="/lost/new" icon="report_gmailerrorred" variant="danger">I lost something</AppLink>
+            <AppLink href="/found/new" icon="add_circle" variant="primary">I found something</AppLink>
           </div>
 
           <div className="hero-stat-row" aria-label="Recovery summary">
+            <Icon name="verified_user" filled />
             <strong>{displayCount}</strong>
             <span>items released by staff after verification</span>
           </div>
@@ -87,24 +88,26 @@ export default function HomePage() {
       </section>
 
       <section id="how" className="section page-shell">
-        <p className="eyebrow">How it works</p>
-        <h2>Three careful steps. One clear custody boundary.</h2>
+        <div className="section-heading">
+          <p className="eyebrow">How it works</p>
+          <h2>Three careful steps. One clear custody boundary.</h2>
+        </div>
         <div className="three-grid">
-          <article>
+          <SurfaceCard>
             <span className="step-number">01</span>
             <h3>Report privately</h3>
             <p>Share searchable detail while unique proof and images stay staff-only.</p>
-          </article>
-          <article>
+          </SurfaceCard>
+          <SurfaceCard>
             <span className="step-number">02</span>
             <h3>Confirm custody</h3>
             <p>Found items are not recoverable until Campus Security physically receives them.</p>
-          </article>
-          <article>
+          </SurfaceCard>
+          <SurfaceCard>
             <span className="step-number">03</span>
             <h3>Verify before release</h3>
             <p>Possible matches start a claim. Staff verify identity and release exactly once.</p>
-          </article>
+          </SurfaceCard>
         </div>
       </section>
 
@@ -115,9 +118,9 @@ export default function HomePage() {
             <h2>No private meetups. No exposed proof. No AI release button.</h2>
           </div>
           <ul>
-            <li>Contact flows through Campus Security</li>
-            <li>Public results contain redacted fields only</li>
-            <li>Every custody transition is written to the audit trail</li>
+            <li><Icon name="support_agent" />Contact flows through Campus Security</li>
+            <li><Icon name="visibility_off" />Public results contain redacted fields only</li>
+            <li><Icon name="history_edu" />Every custody transition is written to the audit trail</li>
           </ul>
         </div>
       </section>

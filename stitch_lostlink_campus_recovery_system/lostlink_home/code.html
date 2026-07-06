@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>I FOUND - LostLink Campus Systems</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "tertiary-fixed": "#ffd9e0",
+                    "inverse-on-surface": "#eef3e5",
+                    "surface-container-low": "#f1f5e8",
+                    "on-primary-fixed-variant": "#115300",
+                    "on-surface": "#181d15",
+                    "outline": "#707a69",
+                    "on-background": "#181d15",
+                    "on-surface-variant": "#40493b",
+                    "surface-container-high": "#e5eadd",
+                    "tertiary": "#97425b",
+                    "surface-variant": "#dfe4d7",
+                    "primary-fixed": "#a2f883",
+                    "surface-bright": "#f6fbee",
+                    "on-tertiary-fixed": "#3f0019",
+                    "error": "#ba1a1a",
+                    "on-error": "#ffffff",
+                    "surface": "#f6fbee",
+                    "primary-fixed-dim": "#86db6a",
+                    "on-secondary-fixed": "#001c39",
+                    "on-tertiary-fixed-variant": "#7a2b44",
+                    "surface-container-highest": "#dfe4d7",
+                    "secondary-fixed": "#d4e3ff",
+                    "secondary": "#0060ac",
+                    "on-error-container": "#93000a",
+                    "secondary-container": "#68abff",
+                    "surface-tint": "#1c6d03",
+                    "on-secondary-container": "#003e73",
+                    "on-primary-container": "#115300",
+                    "primary-container": "#76c95b",
+                    "primary": "#1c6d03",
+                    "inverse-surface": "#2d3229",
+                    "tertiary-container": "#ff96b1",
+                    "background": "#f6fbee",
+                    "on-secondary": "#ffffff",
+                    "inverse-primary": "#86db6a",
+                    "tertiary-fixed-dim": "#ffb1c3",
+                    "error-container": "#ffdad6",
+                    "on-secondary-fixed-variant": "#004883",
+                    "on-tertiary-container": "#7a2b44",
+                    "secondary-fixed-dim": "#a4c9ff",
+                    "surface-container-lowest": "#ffffff",
+                    "outline-variant": "#c0cab7",
+                    "surface-dim": "#d7dccf",
+                    "on-tertiary": "#ffffff",
+                    "surface-container": "#ebf0e3",
+                    "on-primary": "#ffffff",
+                    "on-primary-fixed": "#032100"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "card-gap": "20px",
+                    "container-padding": "24px",
+                    "gutter": "16px",
+                    "unit": "8px",
+                    "section-margin": "48px"
+            },
+            "fontFamily": {
+                    "label-md": ["Nunito Sans"],
+                    "label-sm": ["Nunito Sans"],
+                    "headline-lg-mobile": ["Nunito Sans"],
+                    "body-lg": ["Nunito Sans"],
+                    "headline-md": ["Nunito Sans"],
+                    "headline-sm": ["Nunito Sans"],
+                    "headline-xl": ["Nunito Sans"],
+                    "headline-lg": ["Nunito Sans"],
+                    "body-md": ["Nunito Sans"]
+            },
+            "fontSize": {
+                    "label-md": ["14px", {"lineHeight": "1.2", "fontWeight": "600"}],
+                    "label-sm": ["12px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                    "headline-lg-mobile": ["28px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                    "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                    "headline-md": ["24px", {"lineHeight": "1.3", "fontWeight": "700"}],
+                    "headline-sm": ["20px", {"lineHeight": "1.4", "fontWeight": "700"}],
+                    "headline-xl": ["40px", {"lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                    "headline-lg": ["32px", {"lineHeight": "1.25", "fontWeight": "700"}],
+                    "body-md": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            font-family: 'Nunito Sans', sans-serif;
+            background: linear-gradient(135deg, #FFF8D8 0%, #ECFFC8 100%);
+            min-height: 100vh;
+        }
+        .card-shadow {
+            box-shadow: 0px 4px 20px rgba(63, 143, 61, 0.08);
+        }
+        .glass-panel {
+            background: rgba(255, 253, 241, 0.7);
+            backdrop-filter: blur(12px);
+        }
+        .staff-blue { background-color: #0060ac; }
+        .danger-red { background-color: #ba1a1a; }
+        .primary-green { background-color: #1c6d03; }
+        
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .fill-icon {
+            font-variation-settings: 'FILL' 1;
+        }
+    </style>
+</head>
+<body class="text-on-surface">
+<!-- TopAppBar -->
+<header class="fixed top-0 left-0 w-full z-50 bg-surface/80 backdrop-blur-md shadow-sm dark:shadow-none">
+<nav class="flex justify-between items-center w-full px-6 py-4 max-w-7xl mx-auto">
+<div class="flex items-center gap-8">
+<span class="text-headline-md font-headline-md font-extrabold text-primary">I FOUND</span>
+<div class="hidden md:flex gap-6">
+<a class="text-primary font-bold border-b-2 border-primary pb-1 font-label-md text-label-md" href="#">Home</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors font-label-md text-label-md" href="#">Lost Items</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors font-label-md text-label-md" href="#">Found Items</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors font-label-md text-label-md" href="#">Report</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors font-label-md text-label-md" href="#">About</a>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="text-on-surface-variant font-label-md text-label-md hover:text-primary transition-colors">Login</button>
+<button class="bg-primary text-on-primary px-6 py-2 rounded-[14px] font-label-md text-label-md hover:opacity-90 transition-all active:scale-95">Register</button>
+</div>
+</nav>
+</header>
+<main class="pt-24 pb-20">
+<!-- Hero Section -->
+<section class="max-w-7xl mx-auto px-6 py-16 flex flex-col md:flex-row items-center gap-12">
+<div class="flex-1 space-y-8">
+<h1 class="font-headline-xl text-headline-xl text-primary leading-tight">Find &amp; Recover With Ease</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-xl">
+                    Report lost items, submit found items safely, and recover belongings through verified campus custody. Our AI-driven system streamlines reconnection between owners and their valuables.
+                </p>
+<div class="flex flex-wrap gap-4">
+<button class="danger-red text-white px-8 py-4 rounded-[14px] font-headline-sm text-headline-sm flex items-center gap-2 hover:opacity-90 active:scale-95 transition-all shadow-lg">
+<span class="material-symbols-outlined">report_gmailerrorred</span>
+                        Report Lost Item
+                    </button>
+<button class="primary-green text-white px-8 py-4 rounded-[14px] font-headline-sm text-headline-sm flex items-center gap-2 hover:opacity-90 active:scale-95 transition-all shadow-lg">
+<span class="material-symbols-outlined">add_circle</span>
+                        Report Found Item
+                    </button>
+</div>
+</div>
+<div class="flex-1 relative">
+<div class="w-full aspect-square rounded-[40px] overflow-hidden card-shadow border-4 border-white/50">
+<img class="w-full h-full object-cover" data-alt="A warm and friendly digital illustration of a campus student center lost and found desk. A helpful campus staff member is handing back a set of keys to a relieved student in a bright, modern, and high-key environment with lush campus greenery seen through large windows behind them. The visual style is soft minimalist with a clean, campus-centric vibe." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBnro1DAKV1zM7WEbTfumiBHlD_mVjIHaYP_9S8JRMCFWB0km1oUiyILYqu-Vme7a4ClKYqJf84noW_dXuXLt1UyptZ5WPxh0AXkkjvcQEuJYSBfmO5d8SLKOIwt-F-axNT05CWu6JYDYXUYEjCA7hwhOV-s7BM8OsAz082qGMS9Z2FwUnno_c4fEpvr-kkykao_uXDSqDfnVhk3p7pDcys2iatLHV1DyeKCT2SVggofTMFuIbM3_766b7jPW-1UV_pDZLu_HIin50"/>
+</div>
+<!-- Decorative elements -->
+<div class="absolute -bottom-6 -left-6 bg-secondary-container text-on-secondary-container p-4 rounded-2xl shadow-lg flex items-center gap-3 animate-bounce">
+<span class="material-symbols-outlined fill-icon">verified</span>
+<span class="font-label-md text-label-md">Verified Release</span>
+</div>
+</div>
+</section>
+<!-- How It Works Section -->
+<section class="bg-surface-container-low py-20 px-6">
+<div class="max-w-7xl mx-auto">
+<h2 class="font-headline-lg text-headline-lg text-center mb-16 text-on-surface">How It Works</h2>
+<div class="grid grid-cols-1 md:grid-cols-5 gap-8">
+<!-- Step 1 -->
+<div class="flex flex-col items-center text-center space-y-4">
+<div class="w-16 h-16 bg-primary-fixed rounded-full flex items-center justify-center text-primary shadow-sm">
+<span class="material-symbols-outlined text-3xl">edit_document</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm">1. Report</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Submit details of the lost or found item via our portal.</p>
+</div>
+<!-- Step 2 -->
+<div class="flex flex-col items-center text-center space-y-4">
+<div class="w-16 h-16 bg-primary-fixed rounded-full flex items-center justify-center text-primary shadow-sm">
+<span class="material-symbols-outlined text-3xl">psychology</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm">2. AI Triage</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Our AI matches descriptions and categories automatically.</p>
+</div>
+<!-- Step 3 -->
+<div class="flex flex-col items-center text-center space-y-4">
+<div class="w-16 h-16 bg-primary-fixed rounded-full flex items-center justify-center text-primary shadow-sm">
+<span class="material-symbols-outlined text-3xl">qr_code_scanner</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm">3. Staff Handover</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Items are physically secured at campus management points.</p>
+</div>
+<!-- Step 4 -->
+<div class="flex flex-col items-center text-center space-y-4">
+<div class="w-16 h-16 bg-primary-fixed rounded-full flex items-center justify-center text-primary shadow-sm">
+<span class="material-symbols-outlined text-3xl">badge</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm">4. Verification</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Verify ownership through specific item details and ID.</p>
+</div>
+<!-- Step 5 -->
+<div class="flex flex-col items-center text-center space-y-4">
+<div class="w-16 h-16 bg-primary-fixed rounded-full flex items-center justify-center text-primary shadow-sm">
+<span class="material-symbols-outlined text-3xl">task_alt</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm">5. Staff Release</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Safe release and final audit logging of the transaction.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Safety Principle Card -->
+<section class="max-w-4xl mx-auto px-6 py-16">
+<div class="bg-surface-container-highest p-8 md:p-12 rounded-[28px] card-shadow flex flex-col md:flex-row items-center gap-8 border-2 border-primary/10">
+<div class="bg-secondary-container w-20 h-20 rounded-full flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-on-secondary-container text-4xl fill-icon">shield_with_heart</span>
+</div>
+<div>
+<h2 class="font-headline-md text-headline-md text-on-surface mb-2">Our Safety Commitment</h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant">
+                        To protect campus security, found reports are <span class="font-bold text-primary">not shown as recoverable</span> in the public directory until campus staff confirms physical custody at a designated security hub.
+                    </p>
+</div>
+</div>
+</section>
+<!-- Recent Listings -->
+<section class="max-w-7xl mx-auto px-6 py-16">
+<div class="flex justify-between items-end mb-10">
+<div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">Secure Items in Custody</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Recently verified and ready for owner verification.</p>
+</div>
+<button class="text-primary font-bold font-label-md text-label-md flex items-center gap-1 hover:underline">
+                    View all items <span class="material-symbols-outlined">chevron_right</span>
+</button>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-card-gap">
+<!-- Item Card 1 -->
+<div class="bg-surface-container-lowest rounded-[24px] overflow-hidden card-shadow group hover:translate-y-[-4px] transition-all border border-transparent hover:border-primary">
+<div class="h-48 w-full bg-surface-variant relative overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A clean, isolated studio photograph of a premium silver laptop on a minimalist white surface. Soft shadows and bright, airy lighting emphasizing high quality and professionalism in a modern campus tech setting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCmOwiaKRVedGwMLtt9Z2fmXu1sqd0117VOX3Orh5E87RaN99pMjPTYmdgiE6a23EAnUUmfIkarBVP0y0P45j5Hsm1PGVxEjYdx7fiZMkbbU8i-9-W2s5Hnze7YWuBtVIpCgmllc2Uc6QQTGZH4EamLhFE5AnMGyTQRld1xwoIAGGoPQHrT6MBmTo1pfaSFGTxXIXhsgCG3gLYcJ4CxDIpKptVi-8lbuTrN7HLkaWMVbtaVKet6Id7_VldI7cmZ1Wjk37c0DISagog"/>
+<div class="absolute top-3 right-3 bg-secondary-container text-on-secondary-container px-3 py-1 rounded-full font-label-sm text-label-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-sm fill-icon">verified_user</span>
+                            IN_CUSTODY
+                        </div>
+</div>
+<div class="p-4 space-y-2">
+<h4 class="font-headline-sm text-headline-sm truncate">Apple MacBook Pro</h4>
+<p class="font-body-md text-body-md text-on-surface-variant line-clamp-2">Found in the Central Library, Level 2 Study Hall. Silver color, 14-inch model.</p>
+<div class="pt-2 flex items-center gap-2 text-on-surface-variant">
+<span class="material-symbols-outlined text-sm">schedule</span>
+<span class="font-label-sm text-label-sm">2 hours ago</span>
+</div>
+</div>
+</div>
+<!-- Item Card 2 -->
+<div class="bg-surface-container-lowest rounded-[24px] overflow-hidden card-shadow group hover:translate-y-[-4px] transition-all border border-transparent hover:border-primary">
+<div class="h-48 w-full bg-surface-variant relative overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A detailed macro photograph of a set of car keys and a leather keychain resting on a wooden campus bench. Soft bokeh background showing a blurred college quad with morning sunlight filtering through trees." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAscJM0MiqJyqo7NMe9tW_GcEAhiYhUfWTbaHhA8ntjg7wB1qJqD_1NTGyI3v_9wlNftbgtepIziUbjFrtR84OM9mL_aI55J6Iqx9N_sNC5oBJKk8udr2aKG-KQqMpEdcmWBJys5RLW1qllpQYcPD2vCNERRINeTFfN3sM9CfW_Wp_8esyScGyiY2atlfSrNC5J3nNO-fs89gprANT9_zlzk2cBEAamYTpCpUl8ta32yiumy6aA0KN6ie8KqMnZC5hJ5IUwIYbtpIA"/>
+<div class="absolute top-3 right-3 bg-secondary-container text-on-secondary-container px-3 py-1 rounded-full font-label-sm text-label-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-sm fill-icon">verified_user</span>
+                            IN_CUSTODY
+                        </div>
+</div>
+<div class="p-4 space-y-2">
+<h4 class="font-headline-sm text-headline-sm truncate">Car Key Fob</h4>
+<p class="font-body-md text-body-md text-on-surface-variant line-clamp-2">Toyota key fob with a blue leather strap found near the North Parking Garage.</p>
+<div class="pt-2 flex items-center gap-2 text-on-surface-variant">
+<span class="material-symbols-outlined text-sm">schedule</span>
+<span class="font-label-sm text-label-sm">5 hours ago</span>
+</div>
+</div>
+</div>
+<!-- Item Card 3 -->
+<div class="bg-surface-container-lowest rounded-[24px] overflow-hidden card-shadow group hover:translate-y-[-4px] transition-all border border-transparent hover:border-primary">
+<div class="h-48 w-full bg-surface-variant relative overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A clean, brightly lit photograph of a designer leather wallet on a neutral cream background. The image is crisp and professional, showcasing the item as it would appear in a secure lost and found catalog." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA1Gkt1AoS7clBtcy3u_BYxYRfN8lDACpOKm8tnUXnXg0OBatajGNaWiGWJbN3JlIElKmCPdOYe--b_ALKIfUJF8W_miRG6d_QXj_8Sksp5HRetzt-1cmfakDPPE6jWhY_HgW80L7JK_TuOEXnULnAioNEDXte79m36y5xpNUSbAnvs6bf2yTQBEOvmnDHuEXmLiebmntjzBvUjNOmxw866XvwwTlc0PEndn3PbmDO1C110Epis9H4-JoWJBP_ddqJJ336sF9P4wa4"/>
+<div class="absolute top-3 right-3 bg-secondary-container text-on-secondary-container px-3 py-1 rounded-full font-label-sm text-label-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-sm fill-icon">verified_user</span>
+                            IN_CUSTODY
+                        </div>
+</div>
+<div class="p-4 space-y-2">
+<h4 class="font-headline-sm text-headline-sm truncate">Brown Leather Wallet</h4>
+<p class="font-body-md text-body-md text-on-surface-variant line-clamp-2">Found in Student Union cafeteria. Contains ID cards (initials J.D.).</p>
+<div class="pt-2 flex items-center gap-2 text-on-surface-variant">
+<span class="material-symbols-outlined text-sm">schedule</span>
+<span class="font-label-sm text-label-sm">Yesterday</span>
+</div>
+</div>
+</div>
+<!-- Item Card 4 -->
+<div class="bg-surface-container-lowest rounded-[24px] overflow-hidden card-shadow group hover:translate-y-[-4px] transition-all border border-transparent hover:border-primary">
+<div class="h-48 w-full bg-surface-variant relative overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A high-quality product photo of a vibrant blue insulated water bottle standing on a clean white surface. Soft studio lighting with gentle reflections, fitting the modern campus-centric design system." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBh4X3cyYcFSZkpYvQYcrRBLXSzM4vbCyAeDpbYQ1IaWlDIuuZkMmIOdm93uZ2EIX7bLc1LN9PVAYjj19wq2wYhKki4QHrJIh_cdTlCRE4ItG7FF14pGeu8PQD-HbIvsEA2cSMaU_88KhzLjKnfoma-aQNoXtotP6ES12LTo0ai6V3SuKy6FwyOggc_Gc9T_FvqTiUc5pB8s-CEGE75pXarbRPKtXKoIZEeBse-ykuC-gL_qFce44NeY9VypeHSxEACkDfU3CXwnQ4"/>
+<div class="absolute top-3 right-3 bg-secondary-container text-on-secondary-container px-3 py-1 rounded-full font-label-sm text-label-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-sm fill-icon">verified_user</span>
+                            IN_CUSTODY
+                        </div>
+</div>
+<div class="p-4 space-y-2">
+<h4 class="font-headline-sm text-headline-sm truncate">Hydro Flask</h4>
+<p class="font-body-md text-body-md text-on-surface-variant line-clamp-2">Blue 32oz bottle left in the Science Building lab 402. Has university stickers.</p>
+<div class="pt-2 flex items-center gap-2 text-on-surface-variant">
+<span class="material-symbols-outlined text-sm">schedule</span>
+<span class="font-label-sm text-label-sm">2 days ago</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="bg-surface-dim py-12 w-full mt-12 border-t border-outline-variant/30">
+<div class="flex flex-col md:flex-row justify-between items-center px-8 max-w-7xl mx-auto gap-8">
+<div class="space-y-4">
+<span class="font-headline-sm text-headline-sm text-on-surface block">I FOUND</span>
+<p class="font-label-sm text-label-sm text-on-surface-variant max-w-xs">
+                    The official campus lost and found management system. Helping students and faculty reconnect with their belongings safely.
+                </p>
+</div>
+<div class="flex flex-wrap gap-8 justify-center">
+<a class="text-on-surface-variant hover:text-primary transition-colors font-label-sm text-label-sm" href="#">Help Center</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors font-label-sm text-label-sm" href="#">Privacy Policy</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors font-label-sm text-label-sm" href="#">Campus Security</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors font-label-sm text-label-sm" href="#">Contact Support</a>
+</div>
+<div class="text-on-surface-variant font-label-sm text-label-sm">
+                © 2024 LostLink Campus Systems. All rights reserved.
+            </div>
+</div>
+</footer>
+<!-- Mobile Navigation (Bottom) -->
+<div class="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 py-3 pb-safe bg-surface shadow-[0_-4px_20px_rgba(63,143,61,0.08)] rounded-t-xl">
+<div class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-full px-4 py-1">
+<span class="material-symbols-outlined fill-icon">home</span>
+<span class="font-label-sm text-[10px]">Home</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined">search</span>
+<span class="font-label-sm text-[10px]">Lost</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined">location_on</span>
+<span class="font-label-sm text-[10px]">Found</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined">add_circle</span>
+<span class="font-label-sm text-[10px]">Report</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label-sm text-[10px]">Profile</span>
+</div>
+</div>
+<!-- AI Assistant FAB -->
+<button class="fixed bottom-24 right-6 w-14 h-14 bg-primary text-on-primary rounded-full shadow-2xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all z-40">
+<span class="material-symbols-outlined fill-icon text-2xl">smart_toy</span>
+</button>
+</body></html>

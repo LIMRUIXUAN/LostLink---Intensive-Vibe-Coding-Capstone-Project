@@ -7,6 +7,7 @@ import { api, apiBlob } from "@/lib/api";
 import type { CustodyState } from "@/lib/domain";
 import { StatusBadge } from "./StatusBadge";
 import { StaffNav } from "./StaffNav";
+import { Alert, AppButton, AppLink, PageHeader, SurfaceCard } from "./ui";
 
 type Attachment = {
   attachment_id: string;
@@ -60,13 +61,12 @@ export function ClaimReview({ claimId }: { claimId: string }) {
       <StaffNav />
       <div className="dashboard-main">
         <Link href="/staff/claims" className="back-link">Back to claims</Link>
-        <p className="eyebrow">Staff-only evidence boundary</p>
-        <h1>Claim review</h1>
-        {error && <div className="alert error">{error}</div>}
-        {notice && <div className="alert info">{notice}</div>}
+        <PageHeader eyebrow="Staff-only evidence boundary" title="Claim review" description="Compare private evidence manually. Approval only allows desk verification, it does not release the item." />
+        {error && <Alert tone="error">{error}</Alert>}
+        {notice && <Alert tone="info">{notice}</Alert>}
         {detail && (
           <div className="review-grid">
-            <section className="content-card">
+            <SurfaceCard>
               <StatusBadge state={detail.custody_status} />
               <h2>{detail.category}</h2>
               <p>{detail.public_description}</p>
@@ -75,8 +75,8 @@ export function ClaimReview({ claimId }: { claimId: string }) {
                 <dt>Storage</dt><dd>{detail.storage_location}</dd>
                 <dt>Match score</dt><dd>{detail.match_score} · prioritization only</dd>
               </dl>
-            </section>
-            <section className="content-card private-review">
+            </SurfaceCard>
+            <SurfaceCard tone="private" className="private-review">
               <p className="eyebrow">Authorized staff only</p>
               <h2>Compare private evidence</h2>
               <h3>Finder-held detail</h3>
@@ -86,16 +86,16 @@ export function ClaimReview({ claimId }: { claimId: string }) {
               <p>{detail.proof_evidence || "No proof submitted"}</p>
               <PrivateAttachmentGallery title="Owner private images" attachments={detail.lost_report_attachments} />
               <p className="muted">These values are not available to the agent tool registry or public response models.</p>
-            </section>
+            </SurfaceCard>
           </div>
         )}
         {detail && !["APPROVED", "REJECTED"].includes(detail.claim_status) && (
           <div className="sticky-actions">
-            <button className="button secondary" onClick={() => decide("reject")}>Reject claim</button>
-            <button className="button primary" onClick={() => decide("approve")}>Approve for desk verification</button>
+            <AppButton variant="secondary" onClick={() => decide("reject")}>Reject claim</AppButton>
+            <AppButton icon="fact_check" onClick={() => decide("approve")}>Approve for desk verification</AppButton>
           </div>
         )}
-        {detail?.claim_status === "APPROVED" && <Link className="button primary" href={`/staff/release/${detail.found_item_id}?claim=${detail.id}`}>Continue to separate release review</Link>}
+        {detail?.claim_status === "APPROVED" && <AppLink icon="lock_open" href={`/staff/release/${detail.found_item_id}?claim=${detail.id}`}>Continue to separate release review</AppLink>}
       </div>
     </div>
   );

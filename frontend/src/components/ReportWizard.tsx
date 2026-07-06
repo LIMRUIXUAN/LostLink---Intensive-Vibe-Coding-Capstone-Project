@@ -6,6 +6,7 @@ import { api, apiForm } from "@/lib/api";
 import { PrivacyBoundary } from "./PrivacyBoundary";
 import { CustodyBanner } from "./CustodyBanner";
 import { isMatchEligible, type CustodyState } from "@/lib/domain";
+import { Alert, AppButton, AppLink, FieldIcon, Icon, PageHeader, SurfaceCard } from "./ui";
 
 type Mode = "found" | "lost";
 type FormState = {
@@ -164,9 +165,7 @@ export function ReportWizard({ mode }: { mode: Mode }) {
   return (
     <div className="form-shell">
       <Link href="/" className="back-link">Back to home</Link>
-      <p className="eyebrow">{isFound ? "Finder report" : "Owner report"}</p>
-      <h1>{title}</h1>
-      <p className="lede">{description}</p>
+      <PageHeader eyebrow={isFound ? "Finder report" : "Owner report"} title={title} description={description} />
       <ol className="stepper" aria-label={`Step ${step + 1} of 4`}>
         {steps.map((label, index) => (
           <li key={label} data-step={index + 1} className={index === step ? "active" : index < step ? "done" : ""}>
@@ -174,13 +173,13 @@ export function ReportWizard({ mode }: { mode: Mode }) {
           </li>
         ))}
       </ol>
-      {error && <div className="alert error" role="alert">{error}</div>}
+      {error && <Alert tone="error" role="alert">{error}</Alert>}
       <form className="form-card" onSubmit={submit}>
         {step === 0 && (
           <>
             <h2>What kind of item?</h2>
             <div className="field">
-              <label htmlFor="category">Category</label>
+              <label htmlFor="category"><FieldIcon name="category" />Category</label>
               <select id="category" required value={form.category} onChange={(event) => update("category", event.target.value)}>
                 <option value="">Choose a category</option>
                 <option value="earbuds">Earbuds</option>
@@ -191,7 +190,7 @@ export function ReportWizard({ mode }: { mode: Mode }) {
               </select>
             </div>
             <div className="field">
-              <label htmlFor="description">Broad description</label>
+              <label htmlFor="description"><FieldIcon name="description" />Broad description</label>
               <textarea id="description" required value={form.description} placeholder="Example: Black leather wallet" onChange={(event) => update("description", event.target.value)} />
               <small>Searchable detail. Do not include phone numbers, card numbers, IDs, or exact serials.</small>
             </div>
@@ -201,17 +200,17 @@ export function ReportWizard({ mode }: { mode: Mode }) {
           <>
             <h2>Where and when?</h2>
             <div className="field">
-              <label htmlFor="location">Campus location</label>
+              <label htmlFor="location"><FieldIcon name="location_on" />Campus location</label>
               <input id="location" required value={form.location} placeholder="Example: Main Library" onChange={(event) => update("location", event.target.value)} />
             </div>
             <div className="field-row">
               <div className="field">
-                <label htmlFor="date-time">{isFound ? "Found at" : "Lost after"}</label>
+                <label htmlFor="date-time"><FieldIcon name="schedule" />{isFound ? "Found at" : "Lost after"}</label>
                 <input id="date-time" type="datetime-local" required value={form.dateTime} onInput={(event) => update("dateTime", event.currentTarget.value)} />
               </div>
               {!isFound && (
                 <div className="field">
-                  <label htmlFor="end-time">Lost before</label>
+                  <label htmlFor="end-time"><FieldIcon name="event" />Lost before</label>
                   <input id="end-time" type="datetime-local" required value={form.endDateTime} onInput={(event) => update("endDateTime", event.currentTarget.value)} />
                 </div>
               )}
@@ -221,16 +220,16 @@ export function ReportWizard({ mode }: { mode: Mode }) {
         {step === 2 && (
           <>
             <h2>Add private proof for staff review</h2>
-            <div className="alert info">Private text and images are stored separately. They never appear in public results or match cards.</div>
+            <Alert tone="info">Private text and images are stored separately. They never appear in public results or match cards.</Alert>
             <div className="field">
-              <label htmlFor="private-detail">Private verification detail</label>
+              <label htmlFor="private-detail"><FieldIcon name="lock" />Private verification detail</label>
               <textarea id="private-detail" value={form.privateDetail} placeholder="A unique marking, contents, or last four serial characters" onChange={(event) => update("privateDetail", event.target.value)} />
               <small>Visible to authorized staff only. Claim questions never repeat this answer.</small>
             </div>
             <div className="field">
-              <label htmlFor="private-photo">Private evidence photo, optional</label>
+              <label htmlFor="private-photo"><FieldIcon name="add_a_photo" />Private evidence photo, optional</label>
               <label className="image-upload-zone" htmlFor="private-photo">
-                <span className="upload-icon">+</span>
+                <span className="upload-icon"><Icon name="upload_file" /></span>
                 <strong>{privatePhoto ? privatePhoto.name : "Add private image"}</strong>
                 <small>JPEG, PNG, or WebP. Staff-only evidence, not a public listing image.</small>
               </label>
@@ -238,7 +237,7 @@ export function ReportWizard({ mode }: { mode: Mode }) {
             </div>
             {isFound && (
               <div className="field">
-                <label htmlFor="contact">Finder contact, optional</label>
+                <label htmlFor="contact"><FieldIcon name="contact_mail" />Finder contact, optional</label>
                 <input id="contact" value={form.contact} onChange={(event) => update("contact", event.target.value)} />
                 <small>Staff only. Never shared with an owner.</small>
               </div>
@@ -253,11 +252,11 @@ export function ReportWizard({ mode }: { mode: Mode }) {
           </>
         )}
         <div className="form-actions">
-          {step > 0 ? <button className="button secondary" type="button" onClick={() => setStep(step - 1)}>Back</button> : <span />}
+          {step > 0 ? <AppButton variant="secondary" icon="arrow_back" type="button" onClick={() => setStep(step - 1)}>Back</AppButton> : <span />}
           {step < 3 ? (
-            <button className="button primary" type="button" disabled={!canContinue || pending} onClick={advance}>{pending ? "Checking privacy..." : "Continue"}</button>
+            <AppButton icon="arrow_forward" type="button" disabled={!canContinue || pending} onClick={advance}>{pending ? "Checking privacy..." : "Continue"}</AppButton>
           ) : (
-            <button className="button primary" type="submit" disabled={pending}>{pending ? "Submitting safely..." : "Submit private report"}</button>
+            <AppButton icon="send" type="submit" disabled={pending}>{pending ? "Submitting safely..." : "Submit private report"}</AppButton>
           )}
         </div>
       </form>
@@ -267,10 +266,10 @@ export function ReportWizard({ mode }: { mode: Mode }) {
 
 function AttachmentNotice({ status }: { status: AttachmentStatus }) {
   if (status === "saved") {
-    return <div className="alert info" role="status">Private image saved for authorized staff review only.</div>;
+    return <Alert tone="info" role="status">Private image saved for authorized staff review only.</Alert>;
   }
   if (status === "failed") {
-    return <div className="alert error" role="status">The report was created, but the private image could not be uploaded. Your text evidence is still saved.</div>;
+    return <Alert tone="error" role="status">The report was created, but the private image could not be uploaded. Your text evidence is still saved.</Alert>;
   }
   return null;
 }
@@ -279,8 +278,8 @@ function Result({ mode, result, attachmentStatus }: { mode: Mode; result: FoundR
   const found = mode === "found" ? result as FoundReceipt : null;
   const lost = mode === "lost" ? result as LostReceipt : null;
   const escalation = found?.escalation ?? lost?.escalation;
-  if (escalation) return <div className="receipt"><p className="eyebrow">Safety route</p><h1>Do not confront anyone</h1><div className="content-card"><div className="alert error">{escalation.guidance}</div><h2>Contact {escalation.route}</h2><p>The ordinary matching flow has stopped. No possible match or contact action was created.</p><Link className="button primary" href="/emergency">Open emergency directory</Link></div></div>;
-  if (found) return <div className="receipt"><p className="eyebrow">Report receipt</p><h1>Report received. Please hand the item to Campus Security.</h1><AttachmentNotice status={attachmentStatus} /><CustodyBanner state={found.custody_status} /><div className="receipt-grid"><div className="content-card"><h2>What happens next</h2><p>{found.next_step}</p><dl><dt>Report ID</dt><dd>{found.found_item_id}</dd><dt>Handover deadline</dt><dd>{found.handover_expires_at ? new Date(found.handover_expires_at).toLocaleString() : "Not applicable"}</dd></dl></div><div className="qr-placeholder"><strong>Handover code</strong><span>{found.handover_qr_id}</span><small>Show this code to authorized staff.</small></div></div></div>;
+  if (escalation) return <div className="receipt"><PageHeader eyebrow="Safety route" title="Do not confront anyone" /><SurfaceCard><Alert tone="error">{escalation.guidance}</Alert><h2>Contact {escalation.route}</h2><p>The ordinary matching flow has stopped. No possible match or contact action was created.</p><AppLink icon="emergency_home" href="/emergency">Open emergency directory</AppLink></SurfaceCard></div>;
+  if (found) return <div className="receipt"><PageHeader eyebrow="Report receipt" title="Report received. Please hand the item to Campus Security." /><AttachmentNotice status={attachmentStatus} /><CustodyBanner state={found.custody_status} /><div className="receipt-grid"><SurfaceCard><h2>What happens next</h2><p>{found.next_step}</p><dl><dt>Report ID</dt><dd>{found.found_item_id}</dd><dt>Handover deadline</dt><dd>{found.handover_expires_at ? new Date(found.handover_expires_at).toLocaleString() : "Not applicable"}</dd></dl></SurfaceCard><div className="qr-placeholder"><Icon name="qr_code_2" /><strong>Handover code</strong><span>{found.handover_qr_id}</span><small>Show this code to authorized staff.</small></div></div></div>;
   const safeMatches = lost!.matches.filter((match) => isMatchEligible(match.item.custody_status));
-  return <div className="receipt"><p className="eyebrow">Lost report status</p><h1>{safeMatches.length ? "Possible matches" : "No possible match yet"}</h1><AttachmentNotice status={attachmentStatus} /><p className="lede">{safeMatches.length ? "Every item below is physically held at Campus Security. This is not proof of ownership." : "Your report remains open. We'll check again when new items enter custody."}</p><div className="match-grid">{safeMatches.map((match) => <article className="content-card match-card" key={match.item.found_item_id}><CustodyBanner state={match.item.custody_status} /><h2>{match.item.category}</h2><p>{match.item.public_description}</p><p className="muted">{match.item.approximate_location} · {match.item.broad_found_time}</p><strong>{match.match_tier === "strong_possible" ? "Strong possible match" : "Possible match"}</strong><p>{match.explanation}</p><Link className="button primary" href={`/matches/${match.item.found_item_id}?report=${lost!.lost_report_id}`}>Review possible match</Link></article>)}</div></div>;
+  return <div className="receipt"><PageHeader eyebrow="Lost report status" title={safeMatches.length ? "Possible matches" : "No possible match yet"} description={safeMatches.length ? "Every item below is physically held at Campus Security. This is not proof of ownership." : "Your report remains open. We'll check again when new items enter custody."} /><AttachmentNotice status={attachmentStatus} /><div className="match-grid">{safeMatches.map((match) => <SurfaceCard className="match-card" key={match.item.found_item_id}><CustodyBanner state={match.item.custody_status} /><h2>{match.item.category}</h2><p>{match.item.public_description}</p><p className="muted">{match.item.approximate_location} · {match.item.broad_found_time}</p><strong>{match.match_tier === "strong_possible" ? "Strong possible match" : "Possible match"}</strong><p>{match.explanation}</p><AppLink icon="fact_check" href={`/matches/${match.item.found_item_id}?report=${lost!.lost_report_id}`}>Review possible match</AppLink></SurfaceCard>)}</div></div>;
 }

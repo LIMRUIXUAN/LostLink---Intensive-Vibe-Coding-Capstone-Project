@@ -13,8 +13,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         <a className="skip-link" href="#main">Skip to content</a>
         <Header />
-        <main id="main">{children}</main>
-        <footer><strong>LostLink</strong><span>AI assists. Campus staff control custody and release.</span></footer>
+        <main id="main" className="app-main">{children}</main>
+        <footer className="app-footer"><strong>LostLink Campus Systems</strong><span>AI assists. Campus staff control custody and release.</span></footer>
       </body>
     </html>
   );

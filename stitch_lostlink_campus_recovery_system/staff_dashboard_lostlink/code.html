@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>I FOUND - Staff Portal</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "tertiary-fixed": "#ffd9e0",
+                    "inverse-on-surface": "#eef3e5",
+                    "surface-container-low": "#f1f5e8",
+                    "on-primary-fixed-variant": "#115300",
+                    "on-surface": "#181d15",
+                    "outline": "#707a69",
+                    "on-background": "#181d15",
+                    "on-surface-variant": "#40493b",
+                    "surface-container-high": "#e5eadd",
+                    "tertiary": "#97425b",
+                    "surface-variant": "#dfe4d7",
+                    "primary-fixed": "#a2f883",
+                    "surface-bright": "#f6fbee",
+                    "on-tertiary-fixed": "#3f0019",
+                    "error": "#ba1a1a",
+                    "on-error": "#ffffff",
+                    "surface": "#f6fbee",
+                    "primary-fixed-dim": "#86db6a",
+                    "on-secondary-fixed": "#001c39",
+                    "on-tertiary-fixed-variant": "#7a2b44",
+                    "surface-container-highest": "#dfe4d7",
+                    "secondary-fixed": "#d4e3ff",
+                    "secondary": "#0060ac",
+                    "on-error-container": "#93000a",
+                    "secondary-container": "#68abff",
+                    "surface-tint": "#1c6d03",
+                    "on-secondary-container": "#003e73",
+                    "on-primary-container": "#115300",
+                    "primary-container": "#76c95b",
+                    "primary": "#1c6d03",
+                    "inverse-surface": "#2d3229",
+                    "tertiary-container": "#ff96b1",
+                    "background": "#f6fbee",
+                    "on-secondary": "#ffffff",
+                    "inverse-primary": "#86db6a",
+                    "tertiary-fixed-dim": "#ffb1c3",
+                    "error-container": "#ffdad6",
+                    "on-secondary-fixed-variant": "#004883",
+                    "on-tertiary-container": "#7a2b44",
+                    "secondary-fixed-dim": "#a4c9ff",
+                    "surface-container-lowest": "#ffffff",
+                    "outline-variant": "#c0cab7",
+                    "surface-dim": "#d7dccf",
+                    "on-tertiary": "#ffffff",
+                    "surface-container": "#ebf0e3",
+                    "on-primary": "#ffffff",
+                    "on-primary-fixed": "#032100"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "card-gap": "20px",
+                    "container-padding": "24px",
+                    "gutter": "16px",
+                    "unit": "8px",
+                    "section-margin": "48px"
+            },
+            "fontFamily": {
+                    "label-md": ["Nunito Sans"],
+                    "label-sm": ["Nunito Sans"],
+                    "headline-lg-mobile": ["Nunito Sans"],
+                    "body-lg": ["Nunito Sans"],
+                    "headline-md": ["Nunito Sans"],
+                    "headline-sm": ["Nunito Sans"],
+                    "headline-xl": ["Nunito Sans"],
+                    "headline-lg": ["Nunito Sans"],
+                    "body-md": ["Nunito Sans"]
+            },
+            "fontSize": {
+                    "label-md": ["14px", {"lineHeight": "1.2", "fontWeight": "600"}],
+                    "label-sm": ["12px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                    "headline-lg-mobile": ["28px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                    "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                    "headline-md": ["24px", {"lineHeight": "1.3", "fontWeight": "700"}],
+                    "headline-sm": ["20px", {"lineHeight": "1.4", "fontWeight": "700"}],
+                    "headline-xl": ["40px", {"lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                    "headline-lg": ["32px", {"lineHeight": "1.25", "fontWeight": "700"}],
+                    "body-md": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background: linear-gradient(135deg, #FFF8D8 0%, #ECFFC8 100%);
+            min-height: 100vh;
+            font-family: 'Nunito Sans', sans-serif;
+        }
+        .staff-shadow {
+            box-shadow: 0px 4px 20px rgba(63, 143, 61, 0.08);
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+</head>
+<body class="text-on-surface">
+<!-- Background Decoration -->
+<div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+<div class="absolute -top-24 -left-24 w-96 h-96 bg-primary/5 rounded-full blur-3xl"></div>
+<div class="absolute top-1/2 -right-48 w-[500px] h-[500px] bg-secondary/5 rounded-full blur-3xl"></div>
+</div>
+<!-- SideNavBar (Staff Portal Navigation) -->
+<aside class="h-screen w-64 fixed left-0 top-0 bg-surface-container-low dark:bg-surface-container-highest shadow-md flex flex-col p-4 z-50">
+<div class="mb-8 px-2">
+<h1 class="font-headline-sm text-headline-sm font-bold text-secondary dark:text-secondary-fixed">Staff Portal</h1>
+<p class="font-label-sm text-label-sm text-on-surface-variant opacity-70">Campus Management</p>
+</div>
+<nav class="flex-grow space-y-2">
+<a class="flex items-center gap-3 px-4 py-3 bg-secondary-container text-on-secondary-container rounded-xl font-bold transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-label-md text-label-md">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant dark:text-outline-variant hover:bg-surface-container-high dark:hover:bg-inverse-surface rounded-xl transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined">qr_code_scanner</span>
+<span class="font-label-md text-label-md">Scan Handover</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant dark:text-outline-variant hover:bg-surface-container-high dark:hover:bg-inverse-surface rounded-xl transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined">inventory_2</span>
+<span class="font-label-md text-label-md">Items</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant dark:text-outline-variant hover:bg-surface-container-high dark:hover:bg-inverse-surface rounded-xl transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined">assignment_turned_in</span>
+<span class="font-label-md text-label-md">Claims</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant dark:text-outline-variant hover:bg-surface-container-high dark:hover:bg-inverse-surface rounded-xl transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined">history_edu</span>
+<span class="font-label-md text-label-md">Audit Log</span>
+</a>
+</nav>
+<div class="mt-auto pt-6 border-t border-outline-variant/30 space-y-1">
+<button class="w-full flex items-center justify-center gap-2 py-3 bg-primary text-on-primary rounded-xl font-bold mb-4 shadow-sm hover:scale-[1.02] active:scale-95 transition-all">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">add</span>
+<span class="font-label-md text-label-md">New Report</span>
+</button>
+<a class="flex items-center gap-3 px-4 py-2 text-on-surface-variant hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-label-md text-label-md">Settings</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-2 text-on-surface-variant hover:text-error transition-colors" href="#">
+<span class="material-symbols-outlined">logout</span>
+<span class="font-label-md text-label-md">Logout</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="ml-64 p-8 relative z-10 max-w-7xl mx-auto">
+<!-- Header -->
+<header class="flex justify-between items-end mb-10">
+<div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">Security Overview</h2>
+<p class="text-on-surface-variant font-body-md text-body-md">Welcome back, Officer Miller. Here's today's campus status.</p>
+</div>
+<div class="flex items-center gap-4">
+<div class="text-right">
+<p class="font-label-md text-label-md text-on-surface">John Miller</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant opacity-70">Senior Security Lead</p>
+</div>
+<div class="w-12 h-12 rounded-full border-2 border-primary overflow-hidden bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="A professional headshot of a friendly campus security officer, John Miller, wearing a clean navy blue uniform. He has a warm smile, set against a soft, sun-drenched university campus background with modern architecture and green lawns. The lighting is bright and optimistic, reflecting the campus-centric friendly design." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAot64zlHA9SAHNr9p51D6PcejQOM2EPZIwR7wz5CDa0TP61aL40a7-4LDnWzRUVRPAtwgJcxcG5t4UZTJhrj1UoWi-kUsP0VbTwl4JUImtEjiun582dc25WP4up_OX6HhPVYdxZ43qknTaq6UbwDJhizqNwYQLrX_PpgVuAyh93IaL66YZI6NStfv3oefWcL57WqBvL-JYAyoueuhZKhxTLXIwwQbHbgCtVJeRtxlIdc1juIpYSt1LJy2vqgrmrda4YJgsPLWtf-g"/>
+</div>
+</div>
+</header>
+<!-- Stats Grid -->
+<section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+<!-- Stat Card 1 -->
+<div class="bg-surface-container-lowest p-6 rounded-[24px] staff-shadow border border-white/50 group hover:border-secondary transition-all">
+<div class="flex justify-between items-start mb-4">
+<div class="p-3 bg-secondary/10 rounded-2xl text-secondary">
+<span class="material-symbols-outlined">pending_actions</span>
+</div>
+<span class="text-secondary font-bold text-headline-sm">12</span>
+</div>
+<h3 class="font-label-md text-label-md text-on-surface-variant">Handover Pending</h3>
+<p class="text-[10px] uppercase tracking-wider text-outline mt-2 font-bold">Action Required</p>
+</div>
+<!-- Stat Card 2 -->
+<div class="bg-surface-container-lowest p-6 rounded-[24px] staff-shadow border border-white/50 group hover:border-primary transition-all">
+<div class="flex justify-between items-start mb-4">
+<div class="p-3 bg-primary/10 rounded-2xl text-primary">
+<span class="material-symbols-outlined">inventory</span>
+</div>
+<span class="text-primary font-bold text-headline-sm">148</span>
+</div>
+<h3 class="font-label-md text-label-md text-on-surface-variant">In Custody</h3>
+<p class="text-[10px] uppercase tracking-wider text-outline mt-2 font-bold">Stored Safely</p>
+</div>
+<!-- Stat Card 3 -->
+<div class="bg-surface-container-lowest p-6 rounded-[24px] staff-shadow border border-white/50 group hover:border-tertiary transition-all">
+<div class="flex justify-between items-start mb-4">
+<div class="p-3 bg-tertiary/10 rounded-2xl text-tertiary">
+<span class="material-symbols-outlined">fact_check</span>
+</div>
+<span class="text-tertiary font-bold text-headline-sm">08</span>
+</div>
+<h3 class="font-label-md text-label-md text-on-surface-variant">Claims Pending</h3>
+<p class="text-[10px] uppercase tracking-wider text-outline mt-2 font-bold">Reviewing Proof</p>
+</div>
+<!-- Stat Card 4 -->
+<div class="bg-surface-container-lowest p-6 rounded-[24px] staff-shadow border border-white/50 group hover:border-on-primary-fixed-variant transition-all">
+<div class="flex justify-between items-start mb-4">
+<div class="p-3 bg-on-primary-fixed-variant/10 rounded-2xl text-on-primary-fixed-variant">
+<span class="material-symbols-outlined">task_alt</span>
+</div>
+<span class="text-on-primary-fixed-variant font-bold text-headline-sm">24</span>
+</div>
+<h3 class="font-label-md text-label-md text-on-surface-variant">Released Today</h3>
+<p class="text-[10px] uppercase tracking-wider text-outline mt-2 font-bold">Successful Returns</p>
+</div>
+</section>
+<!-- Main Workspace: Queue Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+<!-- Left Side: Custody Intake & Claims (The Main Queue) -->
+<div class="lg:col-span-2 space-y-8">
+<!-- Custody Intake Section -->
+<div class="bg-surface-container-lowest rounded-[32px] staff-shadow overflow-hidden border border-white/40">
+<div class="px-8 py-6 flex justify-between items-center border-b border-surface-variant/30 bg-surface-container-low/50">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">New Custody Intake</h3>
+<button class="text-primary font-label-md text-label-md flex items-center gap-1 hover:underline">
+                            View All <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</button>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left">
+<thead class="bg-surface-container-low/30 border-b border-surface-variant/20">
+<tr>
+<th class="px-8 py-4 font-label-sm text-label-sm text-outline uppercase tracking-widest">Item Detail</th>
+<th class="px-4 py-4 font-label-sm text-label-sm text-outline uppercase tracking-widest">Found Location</th>
+<th class="px-4 py-4 font-label-sm text-label-sm text-outline uppercase tracking-widest">Status</th>
+<th class="px-8 py-4"></th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-variant/20">
+<tr class="hover:bg-surface-container-low/40 transition-colors cursor-pointer group">
+<td class="px-8 py-5">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-xl bg-surface overflow-hidden border border-outline-variant/30 flex-shrink-0">
+<img class="w-full h-full object-cover" data-alt="A high-quality photo of a lost silver Apple MacBook Air with a slightly scratched lid, resting on a clean wooden desk. The background is a soft-focus campus library interior. The image has a warm, bright quality with soft shadows, reflecting a professional but community-driven staff portal aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBg7DVtLn-lK5LwrA8yzbqHwxUXhhm8bW_MjrRbpRfbkNrSGN_aw1hlBhkUhcP9IYeme0qDnSDLkJeVOHxXxz4S2egZiTun1z71zqFFBRFAaNLw1H857R9EmcckIPMLWNZ19b3S02taztDop6f1uSxwu6hjzU6P7LNbOdfBeXhMsAxJUGOZO69e0k8Ve8KPQx1xzUelfdL5W5C7OsTr5cvcCsGlUwXSdJ3mV072mZ5KyPBeRQ1Y_FR5rCUmRx-KNsMEwJuKy5zeD3c"/>
+</div>
+<div>
+<p class="font-label-md text-label-md text-on-surface">Silver MacBook Air</p>
+<p class="font-label-sm text-label-sm text-outline">Reported 2h ago</p>
+</div>
+</div>
+</td>
+<td class="px-4 py-5 font-body-md text-body-md text-on-surface-variant">Science Wing, Rm 302</td>
+<td class="px-4 py-5">
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-blue-100 text-secondary text-[12px] font-bold">
+                                            IN_CUSTODY
+                                        </span>
+</td>
+<td class="px-8 py-5 text-right">
+<button class="p-2 text-outline-variant hover:text-secondary hover:bg-secondary/10 rounded-full transition-all">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low/40 transition-colors cursor-pointer group">
+<td class="px-8 py-5">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-xl bg-surface overflow-hidden border border-outline-variant/30 flex-shrink-0">
+<img class="w-full h-full object-cover" data-alt="Close up photograph of a pair of Sony wireless headphones, black with gold accents, showing signs of use but well-kept. The lighting is soft and ambient, casting gentle shadows that give it a tactile, physical quality. The style is soft minimalism, fitting for a modern campus security tracking system." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAnu_6uC4_iGokHazZq9iC8CPDmKP-TLi8HFqBqcWxxFVXyMUX2udT33PBxiZ89iHlQUtNZYukZlC6jn5vzMm7of49b3tOe19q1cc17Yjz32niM7hgx7lF-OS-5UuFXk2sBWofewpiFEofuFZ2ZIdWV-UbO3MmBl54LvdkexucZQqKqmuuCZ1gph6l3QOYCZ0Ys_m-hHnDpUgM0ua1xhjmYz7PeTyhENBivoyt_XPP3iEX0OgS0ETtosnfRgU-RoD7XSOSMbCC2rWA"/>
+</div>
+<div>
+<p class="font-label-md text-label-md text-on-surface">Sony Headphones</p>
+<p class="font-label-sm text-label-sm text-outline">Reported 4h ago</p>
+</div>
+</div>
+</td>
+<td class="px-4 py-5 font-body-md text-body-md text-on-surface-variant">Student Union Hub</td>
+<td class="px-4 py-5">
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-green-100 text-primary-container text-primary text-[12px] font-bold">
+                                            REPORTED
+                                        </span>
+</td>
+<td class="px-8 py-5 text-right">
+<button class="p-2 text-outline-variant hover:text-secondary hover:bg-secondary/10 rounded-full transition-all">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Claim Review Section -->
+<div class="bg-surface-container-lowest rounded-[32px] staff-shadow overflow-hidden border border-white/40">
+<div class="px-8 py-6 flex justify-between items-center border-b border-surface-variant/30 bg-surface-container-low/50">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Pending Claim Reviews</h3>
+<div class="flex gap-2">
+<span class="bg-tertiary text-on-tertiary px-3 py-1 rounded-full text-[12px] font-bold">8 NEW</span>
+</div>
+</div>
+<div class="p-8 grid grid-cols-1 md:grid-cols-2 gap-4">
+<!-- Claim Card 1 -->
+<div class="p-4 rounded-2xl border border-outline-variant/30 bg-surface-bright flex gap-4 hover:border-secondary transition-all cursor-pointer">
+<div class="w-10 h-10 rounded-full bg-secondary-container/20 flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined">person</span>
+</div>
+<div>
+<h4 class="font-label-md text-label-md text-on-surface">Claim: Brown Leather Wallet</h4>
+<p class="text-label-sm text-outline mb-3">Claimant: Alex Rivera</p>
+<div class="flex gap-2">
+<button class="px-3 py-1 bg-secondary text-on-secondary rounded-lg text-[12px] font-bold">Review Proof</button>
+<button class="px-3 py-1 border border-outline-variant rounded-lg text-[12px] font-bold hover:bg-surface-dim">Dismiss</button>
+</div>
+</div>
+</div>
+<!-- Claim Card 2 -->
+<div class="p-4 rounded-2xl border border-outline-variant/30 bg-surface-bright flex gap-4 hover:border-secondary transition-all cursor-pointer">
+<div class="w-10 h-10 rounded-full bg-secondary-container/20 flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined">person</span>
+</div>
+<div>
+<h4 class="font-label-md text-label-md text-on-surface">Claim: Blue Hydrogel Flask</h4>
+<p class="text-label-sm text-outline mb-3">Claimant: Sarah Jenkins</p>
+<div class="flex gap-2">
+<button class="px-3 py-1 bg-secondary text-on-secondary rounded-lg text-[12px] font-bold">Review Proof</button>
+<button class="px-3 py-1 border border-outline-variant rounded-lg text-[12px] font-bold hover:bg-surface-dim">Dismiss</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Side: Detail Drawer (Contextual Info) -->
+<div class="lg:col-span-1">
+<div class="sticky top-8 bg-surface-container-high rounded-[32px] p-8 staff-shadow border border-white/60">
+<div class="flex justify-between items-start mb-6">
+<h4 class="font-headline-sm text-headline-sm text-secondary">Item Details</h4>
+<span class="p-2 bg-surface rounded-full text-on-surface-variant material-symbols-outlined cursor-pointer hover:rotate-90 transition-transform">close</span>
+</div>
+<div class="rounded-2xl overflow-hidden mb-6 aspect-video bg-surface shadow-inner">
+<img class="w-full h-full object-cover" data-alt="A clear, bright, macro photograph of a set of brass keys on a distinct 'I Love NY' keychain. The keys are slightly worn and resting on a textured cream-colored surface. The composition is clean and minimalist, focusing on the details of the item to ensure ease of identification by campus staff. Soft daylight creates a welcoming, helpful mood." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAXvTGYU0Pj6UHj4beOMFrUZhTH6H6u18irEeucANUNIZWG-FbNVv4PLmVG9PaJ0hBpy2siDVd59fAuw60hEQtHPVDCG2E-RhXkKQQtgPyig2ICJsLlHQlm2E284sx_wDuWTX_FZ1wFK7YUcz70x-aNKisv65-GVaiImWBrxJ40YVsVurA8V48T9uqWrU4oGMTuHqUg3ZeuQbLaabPHa-Hpz89gF5rNzZikyxnYh_CDRAHIET1rdX7pq57U9k8madpUADANxL5_03Y"/>
+</div>
+<div class="space-y-6">
+<div>
+<p class="font-label-sm text-label-sm text-outline uppercase tracking-wider mb-1">Status</p>
+<span class="inline-flex items-center px-4 py-2 rounded-xl bg-blue-500/10 text-secondary border border-secondary/20 font-bold">
+<span class="w-2 h-2 rounded-full bg-secondary mr-2 animate-pulse"></span>
+                                IN SECURE STORAGE
+                            </span>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<div>
+<p class="font-label-sm text-label-sm text-outline uppercase tracking-wider mb-1">Bin ID</p>
+<p class="font-body-md text-body-md text-on-surface font-bold">CAB-42-B</p>
+</div>
+<div>
+<p class="font-label-sm text-label-sm text-outline uppercase tracking-wider mb-1">Entry ID</p>
+<p class="font-body-md text-body-md text-on-surface font-bold">#L-99821</p>
+</div>
+</div>
+<div>
+<p class="font-label-sm text-label-sm text-outline uppercase tracking-wider mb-1">Found Location</p>
+<div class="flex items-center gap-2 text-on-surface-variant font-body-md text-body-md">
+<span class="material-symbols-outlined text-secondary">location_on</span>
+                                North Courtyard Fountain
+                            </div>
+</div>
+<div class="pt-6 border-t border-outline-variant/30 flex flex-col gap-3">
+<button class="w-full py-4 bg-secondary text-on-secondary rounded-2xl font-bold flex items-center justify-center gap-2 shadow-lg shadow-secondary/20 hover:translate-y-[-2px] transition-all">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">qr_code_scanner</span>
+                                Scan for Handover
+                            </button>
+<button class="w-full py-3 bg-surface-bright text-on-surface-variant border border-outline-variant/40 rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-surface-variant/20 transition-all">
+<span class="material-symbols-outlined">edit</span>
+                                Update Record
+                            </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Audit Log Snippet -->
+<section class="mt-12 bg-surface-container/30 rounded-[32px] p-8 border border-white/20">
+<div class="flex items-center justify-between mb-6">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-outline">history</span>
+<h3 class="font-label-md text-label-md text-on-surface uppercase tracking-widest">Recent Activity Log</h3>
+</div>
+</div>
+<div class="space-y-4">
+<div class="flex gap-4 text-label-sm text-label-sm items-center">
+<span class="text-outline w-24">10:45 AM</span>
+<span class="w-2 h-2 rounded-full bg-primary-fixed"></span>
+<p class="text-on-surface-variant">Officer <span class="font-bold text-on-surface">Chen</span> moved Item #L-882 to Secure Storage Bin C-01.</p>
+</div>
+<div class="flex gap-4 text-label-sm text-label-sm items-center">
+<span class="text-outline w-24">09:12 AM</span>
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<p class="text-on-surface-variant">User <span class="font-bold text-on-surface">Sarah J.</span> submitted proof for Flask #L-991.</p>
+</div>
+<div class="flex gap-4 text-label-sm text-label-sm items-center">
+<span class="text-outline w-24">08:30 AM</span>
+<span class="w-2 h-2 rounded-full bg-error"></span>
+<p class="text-on-surface-variant">System flagged <span class="font-bold text-on-surface">Urgent Loss</span>: Blue Nike Backpack near Gym.</p>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="ml-64 py-12 bg-surface-dim dark:bg-surface-container-lowest flex flex-col md:flex-row justify-between items-center px-8 relative z-10 border-t border-outline-variant/10">
+<div class="mb-4 md:mb-0">
+<span class="font-headline-sm text-headline-sm text-on-surface font-extrabold tracking-tight">I FOUND</span>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-1">© 2024 LostLink Campus Systems. All rights reserved.</p>
+</div>
+<div class="flex gap-8">
+<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Campus Security</a>
+<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Privacy Policy</a>
+<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Contact Support</a>
+</div>
+</footer>
+<!-- AI Assistant Button -->
+<div class="fixed bottom-8 right-8 z-[60]">
+<button class="w-16 h-16 bg-primary text-on-primary rounded-full staff-shadow flex items-center justify-center hover:scale-110 active:scale-95 transition-all group">
+<span class="material-symbols-outlined text-3xl group-hover:rotate-12 transition-transform">auto_awesome</span>
+<!-- Tooltip -->
+<div class="absolute right-full mr-4 bg-surface-container-highest text-on-surface-variant px-4 py-2 rounded-xl text-sm font-bold opacity-0 group-hover:opacity-100 whitespace-nowrap pointer-events-none transition-opacity">
+                Ask Security AI
+            </div>
+</button>
+</div>
+<script>
+        // Micro-interaction: Update time dynamically
+        function updateTime() {
+            const now = new Date();
+            // This could be used to show real-time staff metrics if needed
+        }
+        setInterval(updateTime, 60000);
+
+        // Simple Detail Drawer Interaction Simulation
+        document.querySelectorAll('tbody tr').forEach(row => {
+            row.addEventListener('click', () => {
+                // In a real app, this would fetch data and update the right drawer
+                // For this UI demo, we visually highlight the selected row
+                document.querySelectorAll('tbody tr').forEach(r => r.classList.remove('bg-secondary/5', 'border-l-4', 'border-secondary'));
+                row.classList.add('bg-secondary/5', 'border-l-4', 'border-secondary');
+            });
+        });
+    </script>
+</body></html>
