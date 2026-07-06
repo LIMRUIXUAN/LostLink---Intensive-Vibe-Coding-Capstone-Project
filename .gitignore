@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+backend/lostlink.db*
+
+# JavaScript / Next.js
+node_modules/
+.next/
+coverage/
+
+# Local configuration
+.env
+.env.local
+!.env.example
+
+# Tool caches
+.pytest_cache/
+*.tsbuildinfo
