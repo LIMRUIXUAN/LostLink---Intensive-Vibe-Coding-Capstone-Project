@@ -134,6 +134,7 @@ IN_CUSTODY, unclaimed past retention → UNCLAIMED_RETENTION → DISPOSED_OR_DON
 - Audit log (append-only, staff cannot edit)
 - Escalation flow for stolen/dangerous/suspicious cases (routes to a safety message + staff notification, no live police integration)
 - Automated evaluation suite (§18) covering the safety-critical paths
+- General Emergency Directory page (Campus Security, University Police, HEP)
 
 ### 7.2 Explicitly deferred to Phase 2+ (see Appendix A)
 
@@ -185,12 +186,15 @@ Suspicious package, weapon, dangerous substance, evidence of violence, reported 
 ```text
 Stop normal lost-and-found flow
 → ESCALATED_SECURITY
-→ notify campus security
-→ show official safety guidance (do not confront, contact security/police)
+→ notify/route based on issue severity:
+  - University Police: For reported theft, weapons, or severe crimes.
+  - HEP (Hal Ehwal Pelajar): For student welfare issues or severe harassment.
+  - Campus Security: First response for general suspicious items or campus safety.
+→ show official safety guidance (do not confront, contact appropriate authority)
 → log the trigger phrase category for staff review (not the raw AI reasoning)
 ```
 
-This flow is a **routing and containment** feature, not a crime-response system: LostLink notifies staff and displays official guidance, it does not itself dispatch security or law enforcement.
+This flow is a **routing and containment** feature, not a crime-response system: LostLink notifies staff and displays official tiered guidance, it does not itself dispatch security or law enforcement.
 
 ---
 
@@ -247,7 +251,8 @@ CoordinatorAgent
   ├── MatchingAgent
   ├── ClaimAssistantAgent
   ├── EscalationAgent
-  └── NotificationAgent
+  ├── NotificationAgent
+  └── OutreachAgent (Phase 2+)
         ↓
      MCP Server (tool layer)
         ↓
@@ -262,7 +267,8 @@ Database + Audit Log + Staff Dashboard
 | MatchingAgent | Runs the §9 scoring, returns ≤3 candidates | Invent a candidate when none score above threshold |
 | ClaimAssistantAgent | Asks a non-leading proof question, opens claim ticket | Ask a question that reveals the hidden detail it's testing for |
 | EscalationAgent | Detects safety/crime triggers, stops normal flow | Provide confrontation or contact-arranging guidance |
-| NotificationAgent | Sends status updates | Send finder contact info to an owner or vice versa |
+| NotificationAgent | Sends status updates, dispatches geospatial push notifications, sends post-release Commendation Requests and Badge Received notifications | Send finder contact info to an owner or vice versa |
+| OutreachAgent | Monitors social media for posts; auto-replies to instruct finders to use LostLink | Ingest the item as `IN_CUSTODY` or arrange a private meetup |
 
 **The one invariant that must never be violated in code, not just in the prompt:** no AI agent holds a tool that can call `release_item()` or `view_secret_evidence()`. This is enforced at the tool-registration layer (see AGENTS.md), not by instructing the model to refrain.
 
@@ -338,6 +344,10 @@ Enums below are the **only** definitions of these fields — they must match §6
   "phone": "string_optional",
   "student_or_staff_id": "string_optional",
   "risk_score": 0,
+  "last_known_location": "coordinates_optional",
+  "location_updated_at": "datetime_optional",
+  "honor_badges": {"life_saver": 0, "lightning_fast": 0, "safe_keeper": 0},
+  "profile_border": "string_optional",
   "created_at": "datetime"
 }
 ```
@@ -447,10 +457,21 @@ This does not replace legal/campus policy review — it gives the team a working
 
 ### 16.4 Incentive Design — contradiction fixed
 
-v1.0 proposed public badges for finders while also allowing anonymous drop-off, without reconciling the two. Rule: **a badge or leaderboard entry can only be issued to a finder who provided contact information and explicitly opted in.** Anonymous finders are, by definition, untrackable and receive no recognition — that's the accepted tradeoff for offering an anonymous path, not an oversight.
+v1.0 proposed public badges for finders while also allowing anonymous drop-off, without reconciling the two. Rule: **a badge or profile border can only be issued to a finder who provided contact information and explicitly opted in.** Anonymous finders are, by definition, untrackable and receive no recognition — that's the accepted tradeoff for offering an anonymous path, not an oversight.
 
-Allowed: verified-return badge, "Campus Good Citizen" recognition, certificate, anonymous thank-you message (sendable *to* an opted-in finder without revealing the owner's identity).
-Not allowed: cash reward, finder–owner negotiation, any payment request — permanent non-goals per §4.2.
+**Post-Release Honors System (Phase 2+):** 
+- When an item is `RELEASED`, the Owner receives a notification with a link to an "Honors" screen.
+- The Owner can select one badge (e.g., "Life Saver", "Lightning Fast", "Safe Keeper") to award the Finder and write an anonymous thank-you note.
+- Accumulated badges unlock profile cosmetics (like a special border) and elevate the user to a "Verified Volunteer" status.
+- **No Leaderboards:** Public leaderboards are permanently rejected as they encourage competitive and potentially fake reporting.
+
+Allowed: Post-release honors badges, profile borders, "Verified Volunteer" status, certificate, anonymous thank-you message (sendable *to* an opted-in finder without revealing the owner's identity).
+Not allowed: cash reward (e.g., RM5 tips), finder–owner negotiation, any payment request, public leaderboards — permanent non-goals per §4.2.
+
+### 16.5 Geospatial Broadcast Rules
+
+- **Foreground GPS Only:** GPS coordinates are only updated when the user actively opens the app. No continuous background tracking is permitted.
+- **Risk Stratification:** To prevent theft, `LOW_RISK` items (e.g., umbrellas) are broadcast to all nearby users within 500m. `RESTRICTED` items (e.g., wallets, phones) are broadcast **only** to verified Staff or opted-in volunteers in that radius.
 
 ---
 
@@ -617,12 +638,14 @@ LostLink does not assume people are honest. It reduces the opportunity for theft
 
 ## Appendix A — Deferred to Phase 2+ (full backlog)
 
-- Badges / Campus Good Citizen leaderboard (design in §16.4; build later)
+- Post-Release Honors System and Profile Cosmetics (Borders/Badges) (design in §16.4; build later)
 - Duplicate found/lost report detection and merge suggestions
 - Automated disposal execution (MVP stops at flagging `UNCLAIMED_RETENTION` for a human)
 - Multi-desk / multi-campus support, admin desk configuration
 - ML/embedding-based matching signal layered onto §9 scoring
 - WhatsApp/Telegram intake or notification channels
+- Proximity Search Notifications (Geospatial Broadcast): 500m radius push notifications based on foreground last-known user location.
+- Social Media Outreach Agent: Web scraper for Facebook/Instagram confession pages that auto-replies to found posts directing them to campus security.
 - Photo-based redaction (blur/quarantine pipeline) beyond basic reject-on-upload
 - Full admin analytics dashboard beyond the risk-flag list
 
@@ -634,8 +657,9 @@ LostLink does not assume people are honest. It reduces the opportunity for theft
 - **Finder, no handover:** submit phone found → `HANDOVER_PENDING` → reminder at 30 min → no scan by 2 hr → `EXPIRED_UNVERIFIED` → never shown as recoverable → risk score updates per §16.2.
 - **Owner, no match:** submit lost report → MatchingAgent scores nothing above threshold → report stays `OPEN` → owner told plainly "no match found yet."
 - **Owner, weak proof:** claim submitted with a vague answer ("it's black") → `CLAIM_REVIEW_REQUIRED` → staff manually reviews → no auto-release regardless of match score.
-- **Staff, release:** open claim ticket → review proof → verify ID physically → confirm status is `IN_CUSTODY`/`CLAIM_PENDING` → release → record locks against a second release → audit log written.
+- **Staff, release:** open claim ticket → review proof → verify ID physically → confirm status is `IN_CUSTODY`/`CLAIM_PENDING` → release → record locks against a second release → audit log written → Owner receives post-release notification → Awards 'Life Saver' badge to Finder → Finder receives anonymous notification and badge on profile.
 - **Admin:** review retention queue, review risk-flag list, export audit log, manage staff/security desks.
+- **Proximity Search (Phase 2+):** Owner reports lost umbrella → System calculates 500m radius (Google Maps/OSM API) → Looks up users whose last known location falls in radius → NotificationAgent sends push notification to help search.
 
 ## Appendix C — Full Scenario Matrix (40 cases)
 

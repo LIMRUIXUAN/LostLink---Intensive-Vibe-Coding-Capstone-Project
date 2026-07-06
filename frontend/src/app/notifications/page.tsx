@@ -1,0 +1,2 @@
+import Link from "next/link";
+export default function NotificationsPage() { return <div className="receipt"><p className="eyebrow">Status-only updates</p><h1>Notifications</h1><div className="content-card empty-state"><h2>No new notifications</h2><p>LostLink notifications contain status changes only. They never disclose finder or owner contact details.</p><Link className="button secondary" href="/reports">View my reports</Link></div></div>; }

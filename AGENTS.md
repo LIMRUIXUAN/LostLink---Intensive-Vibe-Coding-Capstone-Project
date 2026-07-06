@@ -36,8 +36,9 @@ If you're unsure whether a change touches one of these, treat it as if it does a
 ```bash
 # Backend
 cd backend
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt --break-system-packages   # if using the sandboxed environment
+python -m venv .venv
+source .venv/bin/activate  # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
 uvicorn app.main:app --reload
 
 # Frontend
@@ -45,8 +46,6 @@ cd frontend
 npm install
 npm run dev
 ```
-
-(Placeholder until the actual scaffold exists — update this block the moment `requirements.txt`/`package.json` are real, and delete this parenthetical.)
 
 ## 5. Build & test
 
