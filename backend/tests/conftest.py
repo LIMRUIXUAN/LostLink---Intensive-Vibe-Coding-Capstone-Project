@@ -27,6 +27,9 @@ class LocalClient:
     def post(self, path: str, **kwargs):
         return self.request("POST", path, **kwargs)
 
+    def patch(self, path: str, **kwargs):
+        return self.request("PATCH", path, **kwargs)
+
 
 def auth(user_id: str = "owner-1", role: str = "owner") -> dict[str, str]:
     return {"X-User-Id": user_id, "X-User-Role": role}
@@ -35,6 +38,7 @@ def auth(user_id: str = "owner-1", role: str = "owner") -> dict[str, str]:
 @pytest.fixture()
 def client(tmp_path, monkeypatch):
     monkeypatch.setenv("DATABASE_URL", f"sqlite:///{tmp_path / 'test.db'}")
+    monkeypatch.setenv("PRIVATE_UPLOAD_DIR", str(tmp_path / "uploads"))
     from app.main import app
     from app.db import init_db
     init_db()

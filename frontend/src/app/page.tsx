@@ -1,10 +1,11 @@
-/* eslint-disable @next/next/no-img-element */
 "use client";
+
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { api } from "@/lib/api";
 
 interface LandingStats {
-  total_returned: int;
+  total_returned: number;
   recent_item: {
     id: string;
     category: string;
@@ -13,105 +14,96 @@ interface LandingStats {
   } | null;
 }
 
+const FALLBACK_STATS: LandingStats = {
+  total_returned: 0,
+  recent_item: null,
+};
+
 export default function HomePage() {
-  const [stats, setStats] = useState<LandingStats | null>(null);
+  const [stats, setStats] = useState<LandingStats>(FALLBACK_STATS);
 
   useEffect(() => {
-    fetch("http://localhost:8000/api/public/landing-stats")
-      .then(res => res.json())
-      .then(data => setStats(data))
-      .catch(err => console.error("Error fetching landing stats:", err));
+    api<LandingStats>("/api/public/landing-stats", {}, "owner")
+      .then(setStats)
+      .catch(() => setStats(FALLBACK_STATS));
   }, []);
 
-  const totalReturned = stats?.total_returned || 2000; // Fallback to 2k if loading/error
-  const displayCount = totalReturned >= 1000 ? `+${Math.floor(totalReturned / 1000)}k` : `${totalReturned}`;
+  const totalReturned = stats.total_returned;
+  const displayCount = totalReturned >= 1000 ? `${Math.floor(totalReturned / 100) / 10}k` : `${totalReturned}`;
+  const recent = stats.recent_item;
 
   return (
     <>
       <section className="hero-grid page-shell">
         <div className="hero-text">
-          <p className="eyebrow">Campus property recovery, without unsafe shortcuts</p>
-          <h1>Find &amp; Recover<br />With Ease</h1>
+          <p className="eyebrow">Campus recovery with chain of custody</p>
+          <h1>Report safely. Recover through staff.</h1>
           <p className="lede">
-            A reassuring, official campus recovery system. We help you securely log lost items and connect with finders in a streamlined, organized process.
+            LostLink helps students report lost or found property without exposing private proof, arranging unsafe meetups, or treating a report as custody.
           </p>
-          
+
           <div className="hero-actions">
-            <Link className="button btn-lost" href="/lost/new">
-              <span className="material-icon">🔍</span> I Lost Something
-            </Link>
-            <Link className="button primary btn-found" href="/found/new">
-              <span className="material-icon">✓</span> I Found Something
-            </Link>
+            <Link className="button primary" href="/lost/new">I lost something</Link>
+            <Link className="button secondary" href="/found/new">I found something</Link>
           </div>
-          
-          <div className="avatar-section">
-            <div className="avatar-list">
-              <img 
-                className="avatar" 
-                alt="Student avatar 1" 
-                src="https://lh3.googleusercontent.com/aida-public/AB6AXuD9K17OrElH-fcXDdnwpB6JettODttaW3wOHcFnoKENBMUlpT1NZJcPeFjJZDTkusyjOSDc4xNeTw0hMnb5qFQ6GX0Amz3_VDxCRSSrmUKDGYDT47gSHI05uyNNnsZd775w91Iud78o0dJW4VnOmxYERphUQApCRu5-kz7jZqIyaa3zw1p8SWCUw7W8bM6wKHBJToWkFAOFBERiuL6IdIUsYoVl3AUo01J-Md4pOxcov7LRp2SqwwoD8w2vJbQ5BG_PXIHLtOybqyeW"
-              />
-              <img 
-                className="avatar" 
-                alt="Student avatar 2" 
-                src="https://lh3.googleusercontent.com/aida-public/AB6AXuB0jKP421Cf5OrGo03_IsppkR0BO0JCw8d5E3EvfEAPzZZx4cgTIvrQta08heanumIk_x62av__b-II_vvaVnF6ul8Ya5WuoYIHbWBICNthJsJjWc3AqzSNC3rvBwO59fGvfP6_WlFHJesUAcm5NBsUREuq0tjMDpCEA6WoMiaca0V1TJWHLQOqkT4KbaOunpzHflzuaqXRy7Vq0VObztsOiGU_1QKQ9LAhH_DV49QoTKmSBQecLRaBqDj6ZsATBUPlEPYvgor5kzTP"
-              />
-              <div className="avatar-more">{displayCount}</div>
-            </div>
-            <span className="avatar-note">Items successfully returned this semester.</span>
+
+          <div className="hero-stat-row" aria-label="Recovery summary">
+            <strong>{displayCount}</strong>
+            <span>items released by staff after verification</span>
           </div>
         </div>
-        
-        <div className="hero-visual">
-          <img 
-            className="hero-img" 
-            alt="Person's hands gently typing on a sleek laptop on a desk" 
-            src="https://lh3.googleusercontent.com/aida-public/AB6AXuA-CJzSqcEqzSkbJsMSgWtGAECF7kC2yYLwB1GtBA4yiFbag8krQxGng0t7tCP__u1y2YfRJUMckGeY1mly_DTqFhuFly5e7u99xTaWnCqQJP6KeEsv9lT4CpO2JOZOZfcYyMCh7lDLi9rccaAcuS3PXMY6O8vikaYlObnEA9RAayi3beZjCAs-DLLOX7loZyxHjKGyBd0FvWkG8W_bKA-LUYgjI2LAVaA540QBt-uTnvRyXeFGZD6QN9_V7QW-fRisK4KSajARWqEV"
-          />
-          
-          {/* Floating Glassmorphism Status Card */}
-          <div className="glass-card">
-            <div className="glass-header">
-              <div className="glass-icon-wrapper">
-                <span className="glass-icon">📱</span>
+
+        <div className="hero-visual" aria-label="LostLink custody workflow summary">
+          <div className="custody-stack">
+            <div className="custody-card active">
+              <span>01</span>
+              <div>
+                <h3>Report received</h3>
+                <p>Private details stay behind the staff boundary.</p>
               </div>
-              <div className="glass-title-group">
-                <h4>{stats?.recent_item?.category || "iPhone 13 Pro"}</h4>
-                <p className="truncate-text" title={stats?.recent_item?.public_description || "Library Wing B"}>
-                  {stats?.recent_item?.public_description || "Library Wing B"}
-                </p>
+            </div>
+            <div className="custody-card active">
+              <span>02</span>
+              <div>
+                <h3>Staff confirm custody</h3>
+                <p>Only held items can become possible matches.</p>
               </div>
-              <span className="glass-badge">{stats?.recent_item?.custody_status ? "In Custody" : "Found"}</span>
             </div>
-            <div className="glass-progress-bar">
-              <div className="glass-progress-fill" style={{ width: stats?.recent_item ? "50%" : "75%" }}></div>
+            <div className="custody-card">
+              <span>03</span>
+              <div>
+                <h3>Claim reviewed</h3>
+                <p>AI assists questions. Staff control release.</p>
+              </div>
             </div>
-            <p className="glass-note">
-              {stats?.recent_item ? "Awaiting owner verification." : "Owner identified. Awaiting pickup."}
-            </p>
+          </div>
+          <div className="floating-status-card">
+            <p className="eyebrow">Current safe listing</p>
+            <h3>{recent ? recent.category : "No held item yet"}</h3>
+            <p>{recent ? recent.public_description : "A found report appears here only after staff custody is confirmed."}</p>
+            <span className="status status-success">{recent ? "Held at Campus Security" : "Awaiting custody"}</span>
           </div>
         </div>
       </section>
 
       <section id="how" className="section page-shell">
         <p className="eyebrow">How it works</p>
-        <h2>Three careful steps. One clear chain of custody.</h2>
+        <h2>Three careful steps. One clear custody boundary.</h2>
         <div className="three-grid">
           <article>
             <span className="step-number">01</span>
             <h3>Report privately</h3>
-            <p>Share safe searchable details and keep unique proof behind a staff-only boundary.</p>
+            <p>Share searchable detail while unique proof and images stay staff-only.</p>
           </article>
           <article>
             <span className="step-number">02</span>
-            <h3>Staff confirm custody</h3>
-            <p>The item becomes a possible match only after a physical handover and staff scan.</p>
+            <h3>Confirm custody</h3>
+            <p>Found items are not recoverable until Campus Security physically receives them.</p>
           </article>
           <article>
             <span className="step-number">03</span>
-            <h3>Claim and verify</h3>
-            <p>A possible match starts a review. Staff verify ownership and are the only people who can release it.</p>
+            <h3>Verify before release</h3>
+            <p>Possible matches start a claim. Staff verify identity and release exactly once.</p>
           </article>
         </div>
       </section>
@@ -123,9 +115,9 @@ export default function HomePage() {
             <h2>No private meetups. No exposed proof. No AI release button.</h2>
           </div>
           <ul>
-            <li>✓ Contact flows through Campus Security</li>
-            <li>✓ Public listings contain redacted fields only</li>
-            <li>✓ Every state transition is logged to the audit trail</li>
+            <li>Contact flows through Campus Security</li>
+            <li>Public results contain redacted fields only</li>
+            <li>Every custody transition is written to the audit trail</li>
           </ul>
         </div>
       </section>

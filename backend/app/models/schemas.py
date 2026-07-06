@@ -122,3 +122,110 @@ class AuditEntry(BaseModel):
     new_state: str
     timestamp: datetime
     metadata: dict[str, Any]
+
+
+class AttachmentReceipt(BaseModel):
+    attachment_id: str
+    owner_type: Literal["found_item", "lost_report"]
+    owner_id: str
+    visibility: Literal["staff_private"]
+    mime_type: str
+    size_bytes: int
+    created_at: datetime
+class StaffUserCreate(BaseModel):
+    user_id: str = Field(min_length=1, max_length=100)
+    display_name: str = Field(min_length=1, max_length=120)
+    role: Literal["staff", "admin"] = "staff"
+    status: Literal["active", "disabled"] = "active"
+    home_desk_id: str | None = None
+
+
+class StaffUserPatch(BaseModel):
+    user_id: str = Field(min_length=1, max_length=100)
+    display_name: str | None = Field(default=None, min_length=1, max_length=120)
+    role: Literal["staff", "admin"] | None = None
+    status: Literal["active", "disabled"] | None = None
+    home_desk_id: str | None = None
+
+
+class StaffUserRecord(BaseModel):
+    id: str
+    user_id: str
+    display_name: str
+    role: str
+    status: str
+    home_desk_id: str | None
+    created_at: datetime
+    updated_at: datetime
+
+
+class SecurityDeskCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+    location: str = Field(min_length=1, max_length=200)
+    active: bool = True
+
+
+class SecurityDeskPatch(BaseModel):
+    desk_id: str = Field(min_length=1)
+    name: str | None = Field(default=None, min_length=1, max_length=120)
+    location: str | None = Field(default=None, min_length=1, max_length=200)
+    active: bool | None = None
+
+
+class SecurityDeskRecord(BaseModel):
+    id: str
+    name: str
+    location: str
+    active: bool
+    created_at: datetime
+    updated_at: datetime
+
+
+class RetentionPolicyPatch(BaseModel):
+    low_risk_days: int | None = Field(default=None, ge=1, le=3650)
+    restricted_days: int | None = Field(default=None, ge=1, le=3650)
+    escalation_days: int | None = Field(default=None, ge=1, le=3650)
+
+
+class RetentionPolicyRecord(BaseModel):
+    risk_level: RiskLevel
+    retention_days: int
+    updated_by: str | None
+    updated_at: datetime
+
+
+class DeletionRequestCreate(BaseModel):
+    record_type: Literal["found_item", "lost_report", "claim"]
+    reason: str = Field(min_length=2, max_length=500)
+
+
+class DeletionRequestRecord(BaseModel):
+    id: str
+    record_id: str
+    record_type: str
+    requested_by: str
+    reason: str
+    status: str
+    result: str
+    created_at: datetime
+    processed_at: datetime | None
+
+
+class MCPToolResponse(BaseModel):
+    ok: bool
+    result: Any | None = None
+    error: str | None = None
+
+
+class ReleaseReviewDetail(BaseModel):
+    found_item_id: str
+    item_state: CustodyState
+    storage_location: str | None
+    claimant_id: str
+    claim_id: str
+    claim_status: ClaimStatus
+    match_score: int
+    proof_summary: str
+    staff_reviewer_id: str | None
+    approved_for_release: bool
+    audit_context: list[AuditEntry]

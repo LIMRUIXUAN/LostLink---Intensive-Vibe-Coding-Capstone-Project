@@ -3,6 +3,7 @@ __pycache__/
 *.py[cod]
 .venv/
 backend/lostlink.db*
+backend/uploads/
 
 # JavaScript / Next.js
 node_modules/
