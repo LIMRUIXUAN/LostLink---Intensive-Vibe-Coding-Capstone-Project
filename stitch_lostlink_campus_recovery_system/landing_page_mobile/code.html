@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>LostLink - Campus Recovery System</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@500;600&amp;family=Manrope:wght@400;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-dim": "#d2dcdf",
+                    "surface-container-low": "#ecf5f9",
+                    "surface-container-lowest": "#ffffff",
+                    "on-surface": "#141d20",
+                    "primary-fixed-dim": "#9dcfd3",
+                    "on-error": "#ffffff",
+                    "background": "#f1fbff",
+                    "error-container": "#ffdad6",
+                    "secondary-fixed-dim": "#ffb3ad",
+                    "secondary-fixed": "#ffdad6",
+                    "tertiary-fixed": "#e0e3e3",
+                    "inverse-surface": "#293235",
+                    "surface": "#f1fbff",
+                    "secondary-container": "#ff928a",
+                    "outline-variant": "#c0c8c8",
+                    "outline": "#707979",
+                    "on-tertiary-fixed-variant": "#434748",
+                    "surface-bright": "#f1fbff",
+                    "surface-container-highest": "#dae4e8",
+                    "on-error-container": "#93000a",
+                    "error": "#ba1a1a",
+                    "inverse-on-surface": "#e9f2f6",
+                    "on-primary-fixed-variant": "#194e51",
+                    "on-primary-container": "#89bbbe",
+                    "tertiary": "#2c3030",
+                    "on-secondary-fixed-variant": "#7c2c29",
+                    "on-tertiary-fixed": "#181c1d",
+                    "tertiary-fixed-dim": "#c4c7c7",
+                    "on-secondary": "#ffffff",
+                    "on-background": "#141d20",
+                    "on-tertiary-container": "#b0b4b4",
+                    "primary-container": "#174c4f",
+                    "primary-fixed": "#b9ecef",
+                    "surface-container": "#e6eff3",
+                    "surface-variant": "#dae4e8",
+                    "inverse-primary": "#9dcfd3",
+                    "on-tertiary": "#ffffff",
+                    "primary": "#003537",
+                    "surface-tint": "#356669",
+                    "on-secondary-fixed": "#400104",
+                    "on-primary": "#ffffff",
+                    "on-surface-variant": "#404849",
+                    "tertiary-container": "#424646",
+                    "on-primary-fixed": "#002021",
+                    "on-secondary-container": "#772926",
+                    "surface-container-high": "#e0eaee",
+                    "secondary": "#9a433e"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "xs": "4px",
+                    "sm": "12px",
+                    "xl": "80px",
+                    "gutter": "24px",
+                    "margin-mobile": "16px",
+                    "lg": "48px",
+                    "container-max": "1200px",
+                    "base": "8px",
+                    "md": "24px"
+            },
+            "fontFamily": {
+                    "headline-md": [
+                            "Manrope"
+                    ],
+                    "display": [
+                            "Manrope"
+                    ],
+                    "body-lg": [
+                            "Manrope"
+                    ],
+                    "label-md": [
+                            "Hanken Grotesk"
+                    ],
+                    "body-md": [
+                            "Manrope"
+                    ],
+                    "label-sm": [
+                            "Hanken Grotesk"
+                    ],
+                    "headline-lg": [
+                            "Manrope"
+                    ],
+                    "headline-lg-mobile": [
+                            "Manrope"
+                    ]
+            },
+            "fontSize": {
+                    "headline-md": [
+                            "24px",
+                            {
+                                    "lineHeight": "32px",
+                                    "fontWeight": "600"
+                            }
+                    ],
+                    "display": [
+                            "48px",
+                            {
+                                    "lineHeight": "56px",
+                                    "letterSpacing": "-0.02em",
+                                    "fontWeight": "800"
+                            }
+                    ],
+                    "body-lg": [
+                            "18px",
+                            {
+                                    "lineHeight": "28px",
+                                    "fontWeight": "400"
+                            }
+                    ],
+                    "label-md": [
+                            "14px",
+                            {
+                                    "lineHeight": "20px",
+                                    "letterSpacing": "0.01em",
+                                    "fontWeight": "600"
+                            }
+                    ],
+                    "body-md": [
+                            "16px",
+                            {
+                                    "lineHeight": "24px",
+                                    "fontWeight": "400"
+                            }
+                    ],
+                    "label-sm": [
+                            "12px",
+                            {
+                                    "lineHeight": "16px",
+                                    "fontWeight": "500"
+                            }
+                    ],
+                    "headline-lg": [
+                            "32px",
+                            {
+                                    "lineHeight": "40px",
+                                    "fontWeight": "700"
+                            }
+                    ],
+                    "headline-lg-mobile": [
+                            "28px",
+                            {
+                                    "lineHeight": "36px",
+                                    "fontWeight": "700"
+                            }
+                    ]
+            }
+    },
+        },
+      }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background min-h-screen flex flex-col font-body-md">
+<!-- Top Navigation (Mobile) -->
+<header class="bg-surface dark:bg-inverse-surface border-b border-outline-variant dark:border-outline flat no shadows sticky top-0 z-50">
+<div class="flex justify-between items-center w-full px-margin-mobile h-[64px]">
+<div class="text-headline-md font-headline-md font-extrabold text-primary dark:text-inverse-primary tracking-tight">
+                LostLink
+            </div>
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-on-surface-variant text-[24px]">menu</span>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-grow flex flex-col pb-24">
+<!-- Hero Section -->
+<section class="px-margin-mobile pt-lg pb-xl flex flex-col gap-md text-center">
+<h1 class="text-display font-display text-primary">
+                Find &amp; Recover With Ease
+            </h1>
+<p class="text-body-lg font-body-lg text-on-surface-variant max-w-[90%] mx-auto">
+                The reassuring, campus-integrated way to report lost items and find what's missing. We're here to help you reconnect with your belongings.
+            </p>
+<div class="w-full aspect-[4/3] rounded-xl overflow-hidden shadow-sm mt-sm">
+<img class="w-full h-full object-cover" data-alt="A clean, modern flat lay photograph featuring a lost keys on a soft sage green table. The lighting is bright and diffuse, creating a reassuring and organized aesthetic that fits a modern corporate UI with tactile softness. The colors emphasize soft cream, light sage, and subtle teal tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC1kN1ooF_vxy3jv_emhY2R7z0Jc7x4c6WoxfNfTafsx_F6DGcMIH8QTyXqb3fAYjf5NKEDMghfcSAWfcxKREdSgJJh9vVYa8erpIFXcC76jAm_bJ0v_xbr0qKOdnYZa3HR3JSMh9drIw446KEpkMzPa2Fhvsh344_xM9uHJkgpYeXaYrZKewL4wequ4zFZ4ABJwwhw-AorpaYo3dgnWYq0ioPj7NqnhyWYKng1nZki4IENBoYuY-HVL_2ieIVB74G2-BzBPatRVMA6"/>
+</div>
+</section>
+<!-- Recent Activity Bento Grid -->
+<section class="px-margin-mobile pb-xl">
+<h2 class="text-headline-md font-headline-md text-on-surface mb-md">Recent Activity</h2>
+<div class="grid grid-cols-1 gap-margin-mobile">
+<!-- Found Item Card -->
+<div class="bg-surface-container-lowest border border-[#CBD3D5] rounded-xl overflow-hidden hover:shadow-[0px_4px_20px_rgba(23,76,79,0.08)] transition-shadow">
+<div class="w-full h-32 relative">
+<img class="w-full h-full object-cover" data-alt="A close up shot of a sleek silver water bottle sitting on a light wooden desk in a bright, modern campus setting. The lighting is soft and inviting, emphasizing a reassuring, organized atmosphere. The color palette incorporates light sage and cream tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBQ-yezVJtGMaRPMc717ydnDYGQu-4LO2B8WZx5FYNY4LTXOZ0FjboIuOyWYOTPZi0ejCw1LVoHMIJEV-f_MzHNAJ5p3kt4KHtyd8YRTccRHGHwaiBxQXMcCHyq3EYR92ePTJ_MHrwWwT2ExNUMUKoTPiVrYv965xeX65uZZFmspJnDwpXFha-dKSMTrskKUxOTvuGM6_g3Zvi-zDTV1ybVJgP8SbWrTykgb50meb6SjL2nfTW5g3p01Ny8uxiuI-dzUr0eKs8NvWgX"/>
+<div class="absolute top-sm right-sm bg-primary text-on-primary text-label-sm font-label-sm px-2 py-1 rounded-full">
+                             Found
+                         </div>
+</div>
+<div class="p-margin-mobile flex flex-col gap-xs">
+<h3 class="text-headline-md font-headline-md text-on-surface">Silver Water Bottle</h3>
+<div class="flex items-center gap-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">location_on</span>
+<span class="text-label-md font-label-md">Library 2nd Floor</span>
+</div>
+<div class="mt-sm flex gap-xs">
+<span class="bg-[#F1F4F4] text-on-surface-variant text-label-sm font-label-sm px-2 py-1 rounded">Accessories</span>
+</div>
+</div>
+</div>
+<!-- Lost Item Card -->
+<div class="bg-surface-container-lowest border border-[#CBD3D5] rounded-xl overflow-hidden hover:shadow-[0px_4px_20px_rgba(23,76,79,0.08)] transition-shadow">
+<div class="w-full h-32 relative bg-[#F1F4F4] flex items-center justify-center">
+<span class="material-symbols-outlined text-[48px] text-[#CBD3D5]">wallet</span>
+<div class="absolute top-sm right-sm bg-secondary text-on-primary text-label-sm font-label-sm px-2 py-1 rounded-full">
+                             Lost
+                         </div>
+</div>
+<div class="p-margin-mobile flex flex-col gap-xs">
+<h3 class="text-headline-md font-headline-md text-on-surface">Black Leather Wallet</h3>
+<div class="flex items-center gap-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">location_on</span>
+<span class="text-label-md font-label-md">Science Building, Room 104</span>
+</div>
+<div class="mt-sm flex gap-xs">
+<span class="bg-[#F1F4F4] text-on-surface-variant text-label-sm font-label-sm px-2 py-1 rounded">Personal</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Sticky Bottom Actions -->
+<div class="fixed bottom-0 left-0 w-full bg-surface/80 backdrop-blur-[12px] border-t border-outline-variant p-margin-mobile flex gap-sm z-50">
+<button class="flex-1 bg-secondary text-on-primary font-headline-md text-label-md py-sm rounded-lg flex items-center justify-center gap-xs shadow-sm">
+<span class="material-symbols-outlined text-[20px]">search</span>
+            I Lost Something
+        </button>
+<button class="flex-1 bg-primary text-on-primary font-headline-md text-label-md py-sm rounded-lg flex items-center justify-center gap-xs shadow-sm">
+<span class="material-symbols-outlined text-[20px]">check_circle</span>
+            I Found Something
+        </button>
+</div>
+</body></html>

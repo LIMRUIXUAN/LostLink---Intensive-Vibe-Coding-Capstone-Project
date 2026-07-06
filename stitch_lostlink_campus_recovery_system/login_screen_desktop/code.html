@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+
+<html class="h-full" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>LostLink - Login</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@500;600&amp;family=Manrope:wght@400;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-dim": "#d2dcdf",
+                        "surface-container-low": "#ecf5f9",
+                        "surface-container-lowest": "#ffffff",
+                        "on-surface": "#141d20",
+                        "primary-fixed-dim": "#9dcfd3",
+                        "on-error": "#ffffff",
+                        "background": "#f1fbff",
+                        "error-container": "#ffdad6",
+                        "secondary-fixed-dim": "#ffb3ad",
+                        "secondary-fixed": "#ffdad6",
+                        "tertiary-fixed": "#e0e3e3",
+                        "inverse-surface": "#293235",
+                        "surface": "#f1fbff",
+                        "secondary-container": "#ff928a",
+                        "outline-variant": "#c0c8c8",
+                        "outline": "#707979",
+                        "on-tertiary-fixed-variant": "#434748",
+                        "surface-bright": "#f1fbff",
+                        "surface-container-highest": "#dae4e8",
+                        "on-error-container": "#93000a",
+                        "error": "#ba1a1a",
+                        "inverse-on-surface": "#e9f2f6",
+                        "on-primary-fixed-variant": "#194e51",
+                        "on-primary-container": "#89bbbe",
+                        "tertiary": "#2c3030",
+                        "on-secondary-fixed-variant": "#7c2c29",
+                        "on-tertiary-fixed": "#181c1d",
+                        "tertiary-fixed-dim": "#c4c7c7",
+                        "on-secondary": "#ffffff",
+                        "on-background": "#141d20",
+                        "on-tertiary-container": "#b0b4b4",
+                        "primary-container": "#174c4f",
+                        "primary-fixed": "#b9ecef",
+                        "surface-container": "#e6eff3",
+                        "surface-variant": "#dae4e8",
+                        "inverse-primary": "#9dcfd3",
+                        "on-tertiary": "#ffffff",
+                        "primary": "#003537",
+                        "surface-tint": "#356669",
+                        "on-secondary-fixed": "#400104",
+                        "on-primary": "#ffffff",
+                        "on-surface-variant": "#404849",
+                        "tertiary-container": "#424646",
+                        "on-primary-fixed": "#002021",
+                        "on-secondary-container": "#772926",
+                        "surface-container-high": "#e0eaee",
+                        "secondary": "#9a433e"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "xs": "4px",
+                        "sm": "12px",
+                        "xl": "80px",
+                        "gutter": "24px",
+                        "margin-mobile": "16px",
+                        "lg": "48px",
+                        "container-max": "1200px",
+                        "base": "8px",
+                        "md": "24px"
+                    },
+                    "fontFamily": {
+                        "headline-md": ["Manrope"],
+                        "display": ["Manrope"],
+                        "body-lg": ["Manrope"],
+                        "label-md": ["Hanken Grotesk"],
+                        "body-md": ["Manrope"],
+                        "label-sm": ["Hanken Grotesk"],
+                        "headline-lg": ["Manrope"],
+                        "headline-lg-mobile": ["Manrope"]
+                    },
+                    "fontSize": {
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "display": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "800" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "label-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+                        "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+                        "headline-lg-mobile": ["28px", { "lineHeight": "36px", "fontWeight": "700" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .ambient-shadow:hover {
+            box-shadow: 0px 4px 20px rgba(23, 76, 79, 0.08);
+            transform: translateY(-2px);
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-surface h-full flex items-center justify-center m-0 antialiased selection:bg-primary-container selection:text-on-primary-container">
+<!-- Main Container: Split Screen on Desktop, Stacked on Mobile -->
+<main class="w-full h-full md:flex max-w-[1440px] mx-auto bg-surface-container-lowest">
+<!-- Left Side: Visual / Brand Area -->
+<section class="hidden md:flex flex-col md:w-1/2 bg-surface-container-low relative overflow-hidden p-xl">
+<!-- Decorative Elements / Tonal Layering -->
+<div class="absolute top-[-10%] left-[-10%] w-96 h-96 bg-primary-fixed-dim rounded-full blur-[100px] opacity-30 pointer-events-none"></div>
+<div class="absolute bottom-[-10%] right-[-10%] w-96 h-96 bg-secondary-fixed-dim rounded-full blur-[100px] opacity-20 pointer-events-none"></div>
+<div class="relative z-10 flex flex-col h-full justify-between">
+<!-- Brand Anchor -->
+<div class="flex items-center gap-base mb-xl">
+<span class="material-symbols-outlined text-primary text-[32px]">link</span>
+<h1 class="font-headline-md text-headline-md text-primary font-extrabold tracking-tight">LostLink</h1>
+</div>
+<!-- Central Visual & Messaging -->
+<div class="flex-grow flex flex-col justify-center max-w-md mx-auto relative w-full h-full">
+<div class="relative w-full h-64 md:h-96 rounded-2xl overflow-hidden shadow-lg border border-outline-variant mb-lg">
+<img class="absolute inset-0 w-full h-full object-cover" data-alt="A reassuring, soft-lit modern illustration of a university student looking relieved while interacting with a sleek digital kiosk on campus. The scene uses a calming palette of light sage, soft teal, and warm cream, embodying a soft minimalist aesthetic. The lighting is bright and airy, conveying trust, clarity, and organization." src="https://lh3.googleusercontent.com/aida-public/AB6AXuADc8Ws_f7NMYdjKUuu7lygny8puiVkWsMAHVlQWbHWsxw07crKDSIZXiRPFlTOBR65WYTCfwBC8RC5BLH3kavLXwAKFE1VLOVQuFe3x-RxJ7TZOZM3bvuEVGnhr-7jU2-QkAaV8bwbkbh65a8k1EFsLTnceyMvHcodEiSF9foOuWs5qukc5-CcI_lMhCUpZoO4fDQR7CjGSa8pER8kanTGGi9LgU_hYrSJ8lP9-XHKs3Iw75DUJi3mlbN58bowUgTv98QeD3Lf9DNW"/>
+<!-- Glassmorphism Overlay -->
+<div class="absolute bottom-0 left-0 right-0 p-gutter bg-surface-container-lowest/70 backdrop-blur-md border-t border-surface-container-lowest/20">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary bg-primary-fixed p-sm rounded-full">check_circle</span>
+<div>
+<p class="font-label-md text-label-md text-on-surface">Item Verified</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant">MacBook Pro returned to Student Center</p>
+</div>
+</div>
+</div>
+</div>
+<h2 class="font-display text-display text-on-surface mb-sm">Reassuring<br/>Organization.</h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant">The centralized campus recovery system. We guide you from lost to found with clarity and care.</p>
+</div>
+<!-- Footer / Trust Indicators -->
+<div class="mt-auto pt-xl">
+<p class="font-label-sm text-label-sm text-outline flex items-center gap-xs">
+<span class="material-symbols-outlined text-[16px]">verified_user</span> Secure Campus Network
+                    </p>
+</div>
+</div>
+</section>
+<!-- Right Side: Login Form -->
+<section class="w-full md:w-1/2 flex items-center justify-center p-gutter md:p-xl h-full bg-surface-container-lowest">
+<div class="w-full max-w-md">
+<!-- Mobile Brand Anchor (Hidden on Desktop) -->
+<div class="md:hidden flex items-center justify-center gap-base mb-xl">
+<span class="material-symbols-outlined text-primary text-[32px]">link</span>
+<h1 class="font-headline-md text-headline-md text-primary font-extrabold tracking-tight">LostLink</h1>
+</div>
+<!-- Form Header -->
+<div class="mb-lg">
+<h2 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface mb-xs">Welcome Back</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Please sign in to access your campus recovery dashboard.</p>
+</div>
+<!-- Login Form -->
+<form action="#" class="space-y-md" method="POST">
+<!-- User ID / Email Input -->
+<div class="relative">
+<label class="block font-label-md text-label-md text-on-surface mb-xs" for="email">User ID / Email</label>
+<div class="relative">
+<div class="absolute inset-y-0 left-0 pl-sm flex items-center pointer-events-none">
+<span class="material-symbols-outlined text-outline-variant">person</span>
+</div>
+<input class="block w-full pl-[40px] pr-sm py-[12px] bg-surface-container-lowest border border-[#CBD3D5] rounded-[10px] text-on-surface focus:ring-0 focus:border-primary focus:border-2 transition-colors font-body-md text-body-md placeholder-outline-variant" id="email" name="email" placeholder="student.id@campus.edu" required="" type="email"/>
+</div>
+</div>
+<!-- Password Input -->
+<div class="relative">
+<label class="block font-label-md text-label-md text-on-surface mb-xs" for="password">Password</label>
+<div class="relative">
+<div class="absolute inset-y-0 left-0 pl-sm flex items-center pointer-events-none">
+<span class="material-symbols-outlined text-outline-variant">lock</span>
+</div>
+<input class="block w-full pl-[40px] pr-[40px] py-[12px] bg-surface-container-lowest border border-[#CBD3D5] rounded-[10px] text-on-surface focus:ring-0 focus:border-primary focus:border-2 transition-colors font-body-md text-body-md placeholder-outline-variant" id="password" name="password" placeholder="••••••••" required="" type="password"/>
+<!-- Toggle Password Visibility -->
+<button class="absolute inset-y-0 right-0 pr-sm flex items-center text-outline hover:text-primary transition-colors focus:outline-none" onclick="togglePassword()" type="button">
+<span class="material-symbols-outlined" id="toggle-icon">visibility_off</span>
+</button>
+</div>
+</div>
+<!-- Actions Row (Forgot Password) -->
+<div class="flex items-center justify-end">
+<a class="font-label-sm text-label-sm text-primary hover:text-primary-container transition-colors" href="#">Forgot Password?</a>
+</div>
+<!-- Submit Button -->
+<button class="w-full flex justify-center py-[12px] px-gutter border border-transparent rounded-[10px] bg-primary font-headline-md text-headline-md text-white hover:bg-primary-container focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-colors ambient-shadow" type="submit">
+                        Login
+                    </button>
+</form>
+<!-- Divider -->
+<div class="mt-lg mb-md relative">
+<div aria-hidden="true" class="absolute inset-0 flex items-center">
+<div class="w-full border-t border-outline-variant"></div>
+</div>
+<div class="relative flex justify-center">
+<span class="px-sm bg-surface-container-lowest font-label-sm text-label-sm text-outline">or</span>
+</div>
+</div>
+<!-- Registration Prompt -->
+<div class="text-center">
+<p class="font-body-md text-body-md text-on-surface-variant">
+                        New to LostLink? 
+                        <a class="font-label-md text-label-md text-primary hover:text-primary-container transition-colors ml-xs" href="#">Register</a>
+</p>
+</div>
+</div>
+</section>
+</main>
+<script>
+        function togglePassword() {
+            const passwordInput = document.getElementById('password');
+            const toggleIcon = document.getElementById('toggle-icon');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.textContent = 'visibility';
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.textContent = 'visibility_off';
+            }
+        }
+    </script>
+</body></html>

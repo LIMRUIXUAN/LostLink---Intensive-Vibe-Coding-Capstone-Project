@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Lost Items Directory - LostLink</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-dim": "#d2dcdf",
+                    "surface-container-low": "#ecf5f9",
+                    "surface-container-lowest": "#ffffff",
+                    "on-surface": "#141d20",
+                    "primary-fixed-dim": "#9dcfd3",
+                    "on-error": "#ffffff",
+                    "background": "#f1fbff",
+                    "error-container": "#ffdad6",
+                    "secondary-fixed-dim": "#ffb3ad",
+                    "secondary-fixed": "#ffdad6",
+                    "tertiary-fixed": "#e0e3e3",
+                    "inverse-surface": "#293235",
+                    "surface": "#f1fbff",
+                    "secondary-container": "#ff928a",
+                    "outline-variant": "#c0c8c8",
+                    "outline": "#707979",
+                    "on-tertiary-fixed-variant": "#434748",
+                    "surface-bright": "#f1fbff",
+                    "surface-container-highest": "#dae4e8",
+                    "on-error-container": "#93000a",
+                    "error": "#ba1a1a",
+                    "inverse-on-surface": "#e9f2f6",
+                    "on-primary-fixed-variant": "#194e51",
+                    "on-primary-container": "#89bbbe",
+                    "tertiary": "#2c3030",
+                    "on-secondary-fixed-variant": "#7c2c29",
+                    "on-tertiary-fixed": "#181c1d",
+                    "tertiary-fixed-dim": "#c4c7c7",
+                    "on-secondary": "#ffffff",
+                    "on-background": "#141d20",
+                    "on-tertiary-container": "#b0b4b4",
+                    "primary-container": "#174c4f",
+                    "primary-fixed": "#b9ecef",
+                    "surface-container": "#e6eff3",
+                    "surface-variant": "#dae4e8",
+                    "inverse-primary": "#9dcfd3",
+                    "on-tertiary": "#ffffff",
+                    "primary": "#003537",
+                    "surface-tint": "#356669",
+                    "on-secondary-fixed": "#400104",
+                    "on-primary": "#ffffff",
+                    "on-surface-variant": "#404849",
+                    "tertiary-container": "#424646",
+                    "on-primary-fixed": "#002021",
+                    "on-secondary-container": "#772926",
+                    "surface-container-high": "#e0eaee",
+                    "secondary": "#9a433e"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "xs": "4px",
+                    "sm": "12px",
+                    "xl": "80px",
+                    "gutter": "24px",
+                    "margin-mobile": "16px",
+                    "lg": "48px",
+                    "container-max": "1200px",
+                    "base": "8px",
+                    "md": "24px"
+            },
+            "fontFamily": {
+                    "headline-md": [
+                            "Manrope"
+                    ],
+                    "display": [
+                            "Manrope"
+                    ],
+                    "body-lg": [
+                            "Manrope"
+                    ],
+                    "label-md": [
+                            "Hanken Grotesk"
+                    ],
+                    "body-md": [
+                            "Manrope"
+                    ],
+                    "label-sm": [
+                            "Hanken Grotesk"
+                    ],
+                    "headline-lg": [
+                            "Manrope"
+                    ],
+                    "headline-lg-mobile": [
+                            "Manrope"
+                    ]
+            },
+            "fontSize": {
+                    "headline-md": [
+                            "24px",
+                            {
+                                    "lineHeight": "32px",
+                                    "fontWeight": "600"
+                            }
+                    ],
+                    "display": [
+                            "48px",
+                            {
+                                    "lineHeight": "56px",
+                                    "letterSpacing": "-0.02em",
+                                    "fontWeight": "800"
+                            }
+                    ],
+                    "body-lg": [
+                            "18px",
+                            {
+                                    "lineHeight": "28px",
+                                    "fontWeight": "400"
+                            }
+                    ],
+                    "label-md": [
+                            "14px",
+                            {
+                                    "lineHeight": "20px",
+                                    "letterSpacing": "0.01em",
+                                    "fontWeight": "600"
+                            }
+                    ],
+                    "body-md": [
+                            "16px",
+                            {
+                                    "lineHeight": "24px",
+                                    "fontWeight": "400"
+                            }
+                    ],
+                    "label-sm": [
+                            "12px",
+                            {
+                                    "lineHeight": "16px",
+                                    "fontWeight": "500"
+                            }
+                    ],
+                    "headline-lg": [
+                            "32px",
+                            {
+                                    "lineHeight": "40px",
+                                    "fontWeight": "700"
+                            }
+                    ],
+                    "headline-lg-mobile": [
+                            "28px",
+                            {
+                                    "lineHeight": "36px",
+                                    "fontWeight": "700"
+                            }
+                    ]
+            }
+    },
+        },
+      }
+    </script>
+<style>
+        .ambient-shadow:hover {
+            box-shadow: 0px 4px 20px rgba(23, 76, 79, 0.08);
+        }
+        .filter-drawer-enter {
+            transform: translateY(100%);
+        }
+        .filter-drawer-enter-active {
+            transform: translateY(0);
+            transition: transform 300ms cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .filter-drawer-exit {
+            transform: translateY(0);
+        }
+        .filter-drawer-exit-active {
+            transform: translateY(100%);
+            transition: transform 300ms cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .backdrop-enter {
+            opacity: 0;
+        }
+        .backdrop-enter-active {
+            opacity: 1;
+            transition: opacity 300ms ease-in-out;
+        }
+        .backdrop-exit {
+            opacity: 1;
+        }
+        .backdrop-exit-active {
+            opacity: 0;
+            transition: opacity 300ms ease-in-out;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface font-body-md bg-background min-h-screen pb-xl md:pb-0">
+<!-- Top Navigation (Mobile Header Replacement) -->
+<header class="bg-surface dark:bg-inverse-surface border-b border-outline-variant dark:border-outline flex justify-between items-center w-full px-margin-mobile md:px-gutter max-w-container-max mx-auto h-[64px] sticky top-0 z-40">
+<div class="text-headline-md font-headline-md font-extrabold text-primary dark:text-inverse-primary">
+            LostLink
+        </div>
+<!-- Hidden on Mobile -->
+<nav class="hidden md:flex gap-gutter items-center">
+<a class="text-primary dark:text-inverse-primary border-b-2 border-primary font-bold pb-1 text-label-md font-label-md opacity-80 scale-95 transition-all" href="#">Track report</a>
+<a class="text-on-surface-variant dark:text-surface-variant hover:text-primary hover:bg-surface-container-low dark:hover:bg-surface-container-highest transition-colors text-label-md font-label-md px-sm py-xs rounded" href="#">How it works</a>
+<a class="text-on-surface-variant dark:text-surface-variant hover:text-primary hover:bg-surface-container-low dark:hover:bg-surface-container-highest transition-colors text-label-md font-label-md px-sm py-xs rounded" href="#">Emergency directory</a>
+</nav>
+<div class="flex items-center gap-sm">
+<button class="hidden md:block text-label-md font-label-md text-primary hover:bg-surface-container-low px-sm py-xs rounded transition-colors">EN / BM</button>
+<button class="bg-primary text-on-primary text-label-md font-label-md px-4 py-2 rounded-lg font-bold hover:bg-surface-tint transition-colors">Sign in</button>
+</div>
+</header>
+<main class="w-full max-w-container-max mx-auto px-margin-mobile md:px-gutter py-md">
+<!-- Header Section -->
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-md gap-sm">
+<div class="flex items-center gap-sm">
+<h1 class="text-headline-lg-mobile md:text-headline-lg font-headline-lg-mobile md:font-headline-lg text-primary">Lost Items</h1>
+<span class="bg-primary-container text-on-primary-container text-label-sm font-label-sm px-2 py-1 rounded-full">42 Active</span>
+</div>
+<div class="w-full md:w-auto flex gap-sm">
+<!-- Search Input -->
+<div class="relative flex-grow md:w-64">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline">search</span>
+<input class="w-full pl-10 pr-3 py-3 border border-outline-variant rounded-lg bg-surface-container-lowest focus:border-primary focus:ring-2 focus:ring-primary focus:outline-none transition-all text-body-md font-body-md" placeholder="Search items..." type="text"/>
+</div>
+<!-- Mobile Filter Button -->
+<button class="md:hidden flex items-center justify-center p-3 border border-outline-variant rounded-lg bg-surface-container-lowest text-on-surface hover:bg-surface-container transition-colors" onclick="toggleFilter()">
+<span class="material-symbols-outlined">tune</span>
+</button>
+</div>
+</div>
+<div class="flex gap-gutter items-start">
+<!-- Desktop Sidebar Filter (Hidden on Mobile) -->
+<aside class="hidden md:block w-64 flex-shrink-0 bg-surface-container-lowest border border-outline-variant rounded-xl p-md sticky top-[88px]">
+<h3 class="text-headline-md font-headline-md text-primary mb-sm">Filters</h3>
+<div class="space-y-md">
+<!-- Status -->
+<div>
+<h4 class="text-label-md font-label-md text-on-surface mb-xs">Status</h4>
+<div class="space-y-xs">
+<label class="flex items-center gap-2 cursor-pointer">
+<input checked="" class="form-checkbox text-primary rounded border-outline-variant focus:ring-primary" type="checkbox"/>
+<span class="text-body-md font-body-md text-on-surface-variant">Lost</span>
+</label>
+<label class="flex items-center gap-2 cursor-pointer">
+<input class="form-checkbox text-primary rounded border-outline-variant focus:ring-primary" type="checkbox"/>
+<span class="text-body-md font-body-md text-on-surface-variant">Found</span>
+</label>
+</div>
+</div>
+<!-- Category -->
+<div>
+<h4 class="text-label-md font-label-md text-on-surface mb-xs">Category</h4>
+<div class="flex flex-wrap gap-xs">
+<button class="bg-[#F1F4F4] text-on-surface-variant text-label-sm font-label-sm px-3 py-1 rounded-full border border-outline-variant hover:bg-surface-container transition-colors">Electronics</button>
+<button class="bg-primary text-on-primary text-label-sm font-label-sm px-3 py-1 rounded-full border border-primary transition-colors">Keys</button>
+<button class="bg-[#F1F4F4] text-on-surface-variant text-label-sm font-label-sm px-3 py-1 rounded-full border border-outline-variant hover:bg-surface-container transition-colors">Wallets</button>
+<button class="bg-[#F1F4F4] text-on-surface-variant text-label-sm font-label-sm px-3 py-1 rounded-full border border-outline-variant hover:bg-surface-container transition-colors">Bags</button>
+</div>
+</div>
+</div>
+</aside>
+<!-- Card Grid -->
+<div class="flex-grow grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-margin-mobile md:gap-gutter">
+<!-- Card 1 -->
+<article class="bg-surface-container-lowest border border-outline-variant rounded-[16px] overflow-hidden flex flex-col transition-all duration-300 ambient-shadow group">
+<div class="relative w-full aspect-[4/3] bg-surface-container overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="A close-up photograph of a set of silver house keys on a simple metal ring resting on a wooden campus bench. The lighting is soft, natural daylight casting a subtle shadow, creating a modern, clear, and reassuring light-mode aesthetic with organic earthy tones and calm whitespace." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCvdut8C7BuqZUl1h1LFLRAMMqpRYfqyB_ExVbj7xm71biAsR0nCCW4EbixAWE-gLacQhiyujPl5-UHm6ZXFjWSCNORXXD-0-AVPgl2MheH009qTmVKD0ISAUg7ps8xmpg3FWUyWJMPgLuXp9eRxJLA0d_Nb4vBq2ndRMieSPGOv2mH9OB2QuIxGWRUs5NCzQ5bRKmYRFE1vdh-DOJDfGJnQ91k7CQQ5cGiTgu6Qx681vEVQwNTI9blUjZF-bE2-0vzv72nArWccN_a"/>
+<div class="absolute top-3 right-3 bg-secondary text-on-secondary text-label-sm font-label-sm px-2 py-1 rounded-full shadow-sm flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span> Lost
+                        </div>
+</div>
+<div class="p-sm flex flex-col flex-grow">
+<div class="flex items-center gap-xs mb-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">key</span>
+<span class="text-label-sm font-label-sm uppercase tracking-wider">Keys</span>
+</div>
+<h2 class="text-headline-md font-headline-md text-primary mb-xs line-clamp-1">Silver House Keys</h2>
+<div class="flex items-center gap-1 text-on-surface-variant mb-auto text-label-md font-label-md">
+<span class="material-symbols-outlined text-[16px]">location_on</span>
+<span class="truncate">Engineering Building</span>
+</div>
+<div class="flex items-center gap-1 text-outline mb-sm text-label-sm font-label-sm">
+<span class="material-symbols-outlined text-[14px]">schedule</span>
+<span>Reported 2 hours ago</span>
+</div>
+<button class="w-full border border-primary text-primary hover:bg-surface-container-low transition-colors rounded-[10px] py-2 text-label-md font-label-md">I have this</button>
+</div>
+</article>
+<!-- Card 2 -->
+<article class="bg-surface-container-lowest border border-outline-variant rounded-[16px] overflow-hidden flex flex-col transition-all duration-300 ambient-shadow group">
+<div class="relative w-full aspect-[4/3] bg-surface-container overflow-hidden flex items-center justify-center">
+<span class="material-symbols-outlined text-outline text-[48px] opacity-50">laptop_mac</span>
+<div class="absolute top-3 right-3 bg-primary text-on-primary text-label-sm font-label-sm px-2 py-1 rounded-full shadow-sm flex items-center gap-1">
+                             Found
+                        </div>
+</div>
+<div class="p-sm flex flex-col flex-grow">
+<div class="flex items-center gap-xs mb-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">devices</span>
+<span class="text-label-sm font-label-sm uppercase tracking-wider">Electronics</span>
+</div>
+<h2 class="text-headline-md font-headline-md text-primary mb-xs line-clamp-1">MacBook Pro M2</h2>
+<div class="flex items-center gap-1 text-on-surface-variant mb-auto text-label-md font-label-md">
+<span class="material-symbols-outlined text-[16px]">location_on</span>
+<span class="truncate">Library Main Desk</span>
+</div>
+<div class="flex items-center gap-1 text-outline mb-sm text-label-sm font-label-sm">
+<span class="material-symbols-outlined text-[14px]">schedule</span>
+<span>Found Today</span>
+</div>
+<button class="w-full bg-primary text-on-primary hover:bg-surface-tint transition-colors rounded-[10px] py-2 text-label-md font-label-md font-bold">Claim Item</button>
+</div>
+</article>
+<!-- Card 3 -->
+<article class="bg-surface-container-lowest border border-outline-variant rounded-[16px] overflow-hidden flex flex-col transition-all duration-300 ambient-shadow group">
+<div class="relative w-full aspect-[4/3] bg-surface-container overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="A minimalist photograph of a sleek black leather wallet sitting isolated on a light sage green surface. The lighting is crisp and bright, creating a clean, modern, and reassuring aesthetic suited for a reliable administrative application. Gentle shadows emphasize the wallet's texture." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBDGbwNRd1VmS1HZUAH82NiywNmCeruwhfDNgvt29zI3VOiqRjcGqbHHxs3je7IXc0FPs7C-KKzqTXR1W2QYXKd5qGnFwKsUVijpa6rR3lJ-IaYyAg7Pz1K8n7GaMp3Y_JUW1BqHnqUjty2v7ydEV5mP46a2O39jnoKwgpEIbtn-SyBbycw-q6dKijRC0cBiBywd9e5sq6NVDGx7FSH38U166LZooTIxiSQYkH2Wq8Bn_kDo_Z6R-xdB689g96wojS3J3wP-yVTbrAX"/>
+<div class="absolute top-3 right-3 bg-secondary text-on-secondary text-label-sm font-label-sm px-2 py-1 rounded-full shadow-sm flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span> Lost
+                        </div>
+</div>
+<div class="p-sm flex flex-col flex-grow">
+<div class="flex items-center gap-xs mb-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">account_balance_wallet</span>
+<span class="text-label-sm font-label-sm uppercase tracking-wider">Wallets</span>
+</div>
+<h2 class="text-headline-md font-headline-md text-primary mb-xs line-clamp-1">Black Leather Wallet</h2>
+<div class="flex items-center gap-1 text-on-surface-variant mb-auto text-label-md font-label-md">
+<span class="material-symbols-outlined text-[16px]">location_on</span>
+<span class="truncate">Cafeteria</span>
+</div>
+<div class="flex items-center gap-1 text-outline mb-sm text-label-sm font-label-sm">
+<span class="material-symbols-outlined text-[14px]">schedule</span>
+<span>Reported 1 day ago</span>
+</div>
+<button class="w-full border border-primary text-primary hover:bg-surface-container-low transition-colors rounded-[10px] py-2 text-label-md font-label-md">I have this</button>
+</div>
+</article>
+</div>
+</div>
+</main>
+<!-- Mobile Filter Drawer Overlay -->
+<div class="fixed inset-0 bg-inverse-surface/50 backdrop-blur-[12px] z-50 hidden backdrop-exit" id="filterBackdrop" onclick="toggleFilter()"></div>
+<!-- Mobile Filter Drawer -->
+<div class="fixed bottom-0 left-0 w-full bg-surface-container-lowest rounded-t-[24px] z-50 hidden filter-drawer-exit p-margin-mobile pb-xl max-h-[707px] overflow-y-auto shadow-xl" id="filterDrawer">
+<div class="flex justify-between items-center mb-md">
+<h3 class="text-headline-md font-headline-md text-primary">Filters</h3>
+<button class="text-on-surface-variant p-2 rounded-full hover:bg-surface-container" onclick="toggleFilter()">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<div class="space-y-md">
+<div>
+<h4 class="text-label-md font-label-md text-on-surface mb-sm">Status</h4>
+<div class="flex gap-sm">
+<label class="flex-1 flex items-center justify-center p-3 border border-outline-variant rounded-lg cursor-pointer bg-surface-container-low border-primary text-primary">
+<input checked="" class="hidden" name="mobile-status" type="radio"/>
+<span class="text-label-md font-label-md">Lost</span>
+</label>
+<label class="flex-1 flex items-center justify-center p-3 border border-outline-variant rounded-lg cursor-pointer text-on-surface-variant hover:bg-surface-container">
+<input class="hidden" name="mobile-status" type="radio"/>
+<span class="text-label-md font-label-md">Found</span>
+</label>
+</div>
+</div>
+<div>
+<h4 class="text-label-md font-label-md text-on-surface mb-sm">Category</h4>
+<div class="grid grid-cols-2 gap-sm">
+<button class="bg-[#F1F4F4] text-on-surface-variant text-label-md font-label-md py-3 rounded-[10px] border border-outline-variant flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-[18px]">devices</span> Electronics
+                    </button>
+<button class="bg-primary-container text-on-primary-container text-label-md font-label-md py-3 rounded-[10px] border border-primary flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-[18px]">key</span> Keys
+                    </button>
+<button class="bg-[#F1F4F4] text-on-surface-variant text-label-md font-label-md py-3 rounded-[10px] border border-outline-variant flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-[18px]">account_balance_wallet</span> Wallets
+                    </button>
+<button class="bg-[#F1F4F4] text-on-surface-variant text-label-md font-label-md py-3 rounded-[10px] border border-outline-variant flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-[18px]">backpack</span> Bags
+                    </button>
+</div>
+</div>
+<button class="w-full bg-primary text-on-primary py-3 rounded-[10px] text-label-md font-label-md font-bold mt-sm" onclick="toggleFilter()">Apply Filters</button>
+</div>
+</div>
+<!-- Mobile Bottom Navigation Shell -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full bg-surface dark:bg-inverse-surface flex justify-around items-center h-xl z-40 border-t border-outline-variant">
+<a class="flex flex-col items-center justify-center w-full h-full text-on-surface-variant" href="#">
+<span class="material-symbols-outlined">home</span>
+<span class="text-[10px] font-label-sm mt-1">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center w-full h-full text-primary bg-primary-container text-on-primary-container" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">analytics</span>
+<span class="text-[10px] font-label-sm mt-1 font-bold">Track report</span>
+</a>
+<a class="flex flex-col items-center justify-center w-full h-full text-on-surface-variant" href="#">
+<span class="material-symbols-outlined">emergency</span>
+<span class="text-[10px] font-label-sm mt-1">Emergency</span>
+</a>
+</nav>
+<script>
+        function toggleFilter() {
+            const drawer = document.getElementById('filterDrawer');
+            const backdrop = document.getElementById('filterBackdrop');
+            
+            if (drawer.classList.contains('hidden')) {
+                // Open
+                drawer.classList.remove('hidden');
+                backdrop.classList.remove('hidden');
+                
+                // Trigger reflow
+                void drawer.offsetWidth;
+                
+                drawer.classList.remove('filter-drawer-exit-active', 'filter-drawer-exit');
+                drawer.classList.add('filter-drawer-enter-active');
+                
+                backdrop.classList.remove('backdrop-exit-active', 'backdrop-exit');
+                backdrop.classList.add('backdrop-enter-active');
+                
+                setTimeout(() => {
+                    drawer.classList.remove('filter-drawer-enter-active');
+                    drawer.classList.add('filter-drawer-enter');
+                    backdrop.classList.remove('backdrop-enter-active');
+                    backdrop.classList.add('backdrop-enter');
+                }, 300);
+            } else {
+                // Close
+                drawer.classList.remove('filter-drawer-enter');
+                drawer.classList.add('filter-drawer-exit-active');
+                
+                backdrop.classList.remove('backdrop-enter');
+                backdrop.classList.add('backdrop-exit-active');
+                
+                setTimeout(() => {
+                    drawer.classList.add('hidden');
+                    drawer.classList.remove('filter-drawer-exit-active');
+                    drawer.classList.add('filter-drawer-exit');
+                    
+                    backdrop.classList.add('hidden');
+                    backdrop.classList.remove('backdrop-exit-active');
+                    backdrop.classList.add('backdrop-exit');
+                }, 300);
+            }
+        }
+    </script>
+</body></html>
