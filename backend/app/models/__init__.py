@@ -1,4 +1,3 @@
-from .states import ActorRole, ClaimStatus, CustodyState, LostReportStatus, RiskLevel
+from .states import CustodyState, LostReportStatus, ClaimStatus, RiskLevel, Role
 
-__all__ = ["ActorRole", "ClaimStatus", "CustodyState", "LostReportStatus", "RiskLevel"]
-
+__all__ = ["CustodyState", "LostReportStatus", "ClaimStatus", "RiskLevel", "Role"]

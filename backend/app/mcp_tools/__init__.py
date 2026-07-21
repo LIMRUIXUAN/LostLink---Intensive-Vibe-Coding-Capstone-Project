@@ -1,4 +1,1 @@
-from .registry import AGENT_TOOL_REGISTRY, ADMIN_TOOL_REGISTRY, STAFF_TOOL_REGISTRY
-
-__all__ = ["AGENT_TOOL_REGISTRY", "STAFF_TOOL_REGISTRY", "ADMIN_TOOL_REGISTRY"]
-
+"""Permission-separated MCP-style tool registries."""

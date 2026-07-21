@@ -1,7 +1,6 @@
-from ..services.claims import NON_LEADING_QUESTION
+def question_for_category(category: str) -> str:
+    # Policy prompts describe a category of hidden evidence, never the answer.
+    from ..services.taxonomy import resolve_category
 
-
-class ClaimAssistantAgent:
-    def question(self) -> str:
-        return NON_LEADING_QUESTION
-
+    policy = resolve_category(category)
+    return policy.proof_prompt if policy else "Describe one unique feature that is not visible in the public summary."

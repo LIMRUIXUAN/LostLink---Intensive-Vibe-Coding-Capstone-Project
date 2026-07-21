@@ -4,6 +4,10 @@ __pycache__/
 .venv/
 backend/lostlink.db*
 backend/uploads/
+backend/.evidence/
+backend/tests/.test-evidence/
+lostlink.db
+backend/tests/*.db
 
 # JavaScript / Next.js
 node_modules/

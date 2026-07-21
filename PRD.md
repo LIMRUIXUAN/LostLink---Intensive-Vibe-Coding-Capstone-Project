@@ -1,10 +1,10 @@
 # PRD.md — LostLink: AI-Assisted Campus Lost-Property Recovery System
 
-**Version:** 2.0 (revised)
-**Date:** 2026-07-06
+**Version:** 2.3 (foundation-bundle alignment update)
+**Date:** 2026-07-21
 **Product type:** AI-assisted, human-controlled campus lost-and-found recovery system
 **Build target:** Capstone MVP — one campus, one security desk, synthetic data
-**Status:** v1.0 was reviewed and found significantly over-scoped for a capstone timeline, with an inconsistent state model and an ungrounded matching algorithm. This revision cuts scope to a buildable MVP, fixes the schema/state mismatch, replaces the vague confidence table with a defined scoring method, and moves everything non-essential to the Phase 2+ backlog in the Appendix.
+**Status:** The custody-first MVP has working direct-report, custody, claim, release, generic external-intake proof-of-concept, taxonomy-governed intake, OIDC-ready server sessions, and encrypted staff-only image-evidence APIs. A production activation still needs the school OIDC registration, PostgreSQL, KMS-backed object store, retention approval, and privacy review. Provider-specific connectors, task-bound Lens photo retrieval, Lens-to-match signals, and independent browser research remain delivery work.
 
 ---
 
@@ -67,12 +67,12 @@ LostLink addresses this with a custody-based, privacy-preserving workflow rather
 |---|---|
 | Real police / campus system integration | Requires institutional approval outside capstone scope. |
 | Live device tracking | Privacy and safety risk. |
-| Messaging-app automation (WhatsApp/Telegram) | Possible Phase 2+, not needed to prove the concept. |
+| Silent or unauthorized messaging monitoring | Permanently excluded. External intake is allowed only for an explicitly consented group/channel with an installed official bot/webhook. |
 | Facial recognition | High privacy risk, no clear benefit here. |
 | Cash reward system | Encourages fake reports and ransom-like behavior — permanent non-goal, not just MVP. |
 | AI-based final ownership decision | Release must always be staff-controlled — permanent non-goal. |
 | Direct finder–owner chat | Scam/harassment risk — permanent non-goal. |
-| ML-based similarity matching (embeddings/vision) | MVP uses transparent rule-based scoring (see §9); an ML matcher is a Phase 2+ enhancement once there's real usage data to tune it on. |
+| AI ownership decisions or Google Lens API automation | Permanently excluded. The managed staff browser may extract visible Lens metadata, but it cannot release, claim ownership, or bypass custody. |
 
 ---
 
@@ -85,6 +85,7 @@ LostLink addresses this with a custody-based, privacy-preserving workflow rather
 | Security Staff | Confirm custody, review claims, release items, keep an audit trail. |
 | Admin | Manage staff, retention policy, and audit exports. |
 | AI Agents | Assist with triage/matching/redaction using only the tools they're permitted. |
+| Connector administrators | Activate only school-owned, consented platform assets and manage webhook secrets. |
 
 ---
 
@@ -143,7 +144,7 @@ IN_CUSTODY, unclaimed past retention → UNCLAIMED_RETENTION → DISPOSED_OR_DON
 - Retention-driven disposal automation (MVP can flag `UNCLAIMED_RETENTION`; actual disposal stays a manual admin action)
 - Multi-desk / multi-campus support
 - ML-based matching
-- Messaging-app integrations
+- Live provider-specific messaging-app integrations (the generic consent-gated intake contract is a proof of concept only)
 
 ### 7.3 Item Categories for MVP
 
@@ -165,7 +166,7 @@ A realistic capstone team should not build more than these five categories befor
 
 Umbrella, water bottle, plain notebook, stationery, clothing, lunch box.
 
-- Broad public listing allowed.
+- Broad *redacted* owner-facing listing allowed only after staff confirms custody.
 - Normal claim workflow.
 - Anonymous drop-off allowed (see §16 for the incentive-design implication of this).
 
@@ -268,7 +269,9 @@ Database + Audit Log + Staff Dashboard
 | ClaimAssistantAgent | Asks a non-leading proof question, opens claim ticket | Ask a question that reveals the hidden detail it's testing for |
 | EscalationAgent | Detects safety/crime triggers, stops normal flow | Provide confrontation or contact-arranging guidance |
 | NotificationAgent | Sends status updates, dispatches geospatial push notifications, sends post-release Commendation Requests and Badge Received notifications | Send finder contact info to an owner or vice versa |
-| OutreachAgent | Monitors social media for posts; auto-replies to instruct finders to use LostLink | Ingest the item as `IN_CUSTODY` or arrange a private meetup |
+| ExternalIntakeAgent | Classifies a redacted, consented envelope as `FOUND_SIGNAL`, `LOST_SIGNAL`, or `NOISE` | Read raw platform messages, impersonate an owner, publish, or change custody |
+| LensNormalizationAgent | Schema-validates visible Lens output and abstains per field below the measured 95% benchmark | Read private evidence, trust Lens confidence, or invent JSON |
+| OnlineResearchAgent | Handles a staff-requested, sanitized official-source result bundle | Search names, contacts, GPS, group text, proof, serials/IMEIs, or use a release/custody tool |
 
 **The one invariant that must never be violated in code, not just in the prompt:** no AI agent holds a tool that can call `release_item()` or `view_secret_evidence()`. This is enforced at the tool-registration layer (see AGENTS.md), not by instructing the model to refrain.
 
@@ -278,9 +281,11 @@ Database + Audit Log + Staff Dashboard
 
 **AI-accessible:** `create_found_report`, `create_lost_report`, `classify_item_risk`, `redact_public_listing`, `search_safe_candidates`, `create_claim_ticket`, `submit_claim_proof`, `route_to_security`, `get_public_custody_status`, `create_notification`
 
-**Staff-only:** `confirm_physical_custody`, `assign_storage_location`, `view_secret_evidence`, `approve_claim`, `reject_claim`, `release_item`, `lock_item_dispute`, `merge_duplicate_records`, `mark_unclaimed_retention`, `mark_disposed_or_donated`
+**Staff-only:** `confirm_physical_custody`, `assign_storage_location`, `view_secret_evidence`, `upload_evidence_attachment`, `list_evidence_attachments`, `read_evidence_attachment`, `delete_evidence_attachment`, `approve_claim`, `reject_claim`, `release_item`, `lock_item_dispute`, `merge_duplicate_records`, `mark_unclaimed_retention`, `mark_disposed_or_donated`
 
 **Admin-only:** `manage_staff_users`, `manage_security_desks`, `configure_retention_policy`, `export_audit_log`, `delete_record_where_permitted`, `view_system_risk_flags`
+
+External intake webhooks are connector endpoints, not agent tools. Lens image download and result submission use a short-lived, item/attachment-bound staff task token. Research is a staff-requested action; no research tool is registered on the AI surface.
 
 | Action | Finder | Owner | AI Agent | Staff | Admin |
 |---|---:|---:|---:|---:|---:|
@@ -292,6 +297,9 @@ Database + Audit Log + Staff Dashboard
 | Release item | No | No | **No** | Yes | Yes |
 | Delete audit log | No | No | No | No | No |
 | Configure policy | No | No | No | No | Yes |
+| View pre-custody owner lead | No | No | **No** | Yes | Yes |
+| Run Lens normalization | No | No | **No** | Yes, task token | Yes |
+| Run official-source research | No | No | **No** | Yes | Yes |
 
 ---
 
@@ -360,6 +368,7 @@ Enums below are the **only** definitions of these fields — they must match §6
   "risk_level": "LOW_RISK | RESTRICTED | ESCALATION",
   "public_description": "string",
   "private_description": "string",
+  "private_location_detail": "string_optional_staff_only",
   "hidden_evidence_hash": "string_optional",
   "found_location": "string",
   "found_time": "datetime",
@@ -382,6 +391,7 @@ Enums below are the **only** definitions of these fields — they must match §6
   "category": "string",
   "description": "string",
   "lost_location": "string",
+  "private_location_detail": "string_optional_staff_only",
   "lost_time_range": "datetime_range",
   "hidden_owner_proof_hash": "string_optional",
   "status": "OPEN | MATCH_FOUND | CLAIM_PENDING | CLOSED",
@@ -538,7 +548,7 @@ v1.0 offered "Google ADK or LangGraph-style workflow" as an unresolved either/or
 | Agent framework | LangGraph |
 | Database | SQLite for dev/demo, Postgres if deploying |
 | Tool layer | MCP server, tools registered per §12 permission tiers |
-| Auth | Mock role login for MVP (no need for real SSO) |
+| Auth | OIDC authorization-code flow with opaque HTTP-only app sessions; group IDs map staff/admin server-side |
 | QR | Any standard QR generation library |
 | Testing | Pytest (backend/agents), Jest (frontend) |
 | Deployment | Cloud Run / Render / Railway — any is fine for a demo |
@@ -554,12 +564,28 @@ Frontend → Backend API → MCP Server → Database
 
 ### 19.3 Environment Variables
 ```text
-DATABASE_URL=
-JWT_SECRET=
-AGENT_API_KEY=
-MCP_SERVER_URL=
-STORAGE_BUCKET=
-APP_BASE_URL=
+LOSTLINK_ENV=development
+LOSTLINK_DATABASE_URL=
+OIDC_ISSUER=
+OIDC_CLIENT_ID=
+OIDC_CLIENT_SECRET=
+OIDC_REDIRECT_URI=
+OIDC_ALLOWED_EMAIL_DOMAIN=
+LOSTLINK_STAFF_GROUP_IDS=
+LOSTLINK_ADMIN_GROUP_IDS=
+LOSTLINK_EVIDENCE_BACKEND=s3
+LOSTLINK_EVIDENCE_BUCKET=
+LOSTLINK_EVIDENCE_KMS_KEY_ID=
+TELEGRAM_WEBHOOK_SECRET=
+META_APP_SECRET=
+META_VERIFY_TOKEN=
+LOSTLINK_LENS_ACCURACY_CATEGORY=0
+LOSTLINK_LENS_ACCURACY_SUBCATEGORY=0
+LOSTLINK_LENS_ACCURACY_POSSIBLE_BRAND=0
+LOSTLINK_LENS_ACCURACY_POSSIBLE_MODEL=0
+LOSTLINK_LENS_ACCURACY_COLOR=0
+LOSTLINK_LENS_ACCURACY_MATERIAL=0
+LOSTLINK_LENS_ACCURACY_VISIBLE_CONDITION=0
 ```
 No real secrets committed — `.env.example` only.
 
@@ -580,13 +606,63 @@ POST /api/staff/claims/:id/approve
 POST /api/staff/claims/:id/reject
 POST /api/staff/items/:id/release
 GET  /api/staff/audit-log
+GET  /api/staff/external-intakes
+POST /api/staff/external-intakes/:id/review
+POST /api/staff/lens/tasks
+GET  /api/staff/lens/tasks/:id/images/:attachment_id  # planned: not implemented yet
+POST /api/staff/lens/results
+POST /api/staff/research
+
+# Connector webhooks (signature + active consent required)
+POST /api/webhooks/telegram
+POST /api/webhooks/whatsapp
+POST /api/webhooks/facebook
+POST /api/webhooks/instagram
 
 # Admin
 POST  /api/admin/staff
 PATCH /api/admin/policies/retention
 GET   /api/admin/risk-flags
 GET   /api/admin/audit-export
+GET   /api/admin/connectors/consents
+POST  /api/admin/connectors/consents
+PATCH /api/admin/connectors/consents
 ```
+
+---
+
+## 19.5 External-message intake and connector setup
+
+Every monitored group/channel must explicitly add the school-owned bot and show members the current monitoring notice. Admin activation stores the platform, opaque group/channel ID, notice version, approving admin, and activation time. A live webhook must verify the provider's documented signature/challenge, check active consent, deduplicate by platform/message ID, and store only a redacted envelope plus a source hash. Raw group text/media is deleted after extraction by default.
+
+`FOUND_SIGNAL` creates a private `FOUND_REPORTED`/`HANDOVER_PENDING` item. `LOST_SIGNAL` is stored as a staff intake lead and never impersonates the sender as the owner. A deterministic staff-only service may create up to three `pre_custody_leads`; these never call the owner-facing candidate query, notify owners, create claims, or change a report to `MATCH_FOUND`. Only staff-confirmed `IN_CUSTODY` enables owner-facing matching.
+
+The current generic endpoint is a local contract test, not a live provider adapter. Platform activation is blocked until the school has a public HTTPS endpoint, secret storage, one test asset, a privacy notice, provider-specific payload parsing, and the required platform permissions:
+
+- Telegram: create the bot with BotFather, add it to an approved group, make it an administrator only when broader group visibility is required, register an HTTPS webhook with `secret_token`, validate `X-Telegram-Bot-Api-Secret-Token`, and store the consent record. Privacy-mode behavior must be documented to members.
+- WhatsApp: use a school-owned Meta Business Portfolio and supported WhatsApp Cloud API webhook. Implement the Meta GET verification challenge and POST `X-Hub-Signature-256` validation. Register a dedicated number and verify whether group events are available; if not, use an approved bot-owned/direct channel. Do not use WhatsApp Web scraping libraries.
+- Facebook: use a school-owned Page and Page Messenger webhook. Do not assume arbitrary personal or private-group messages are available through the official API.
+- Instagram: use a school-owned Professional account linked to the Page and supported messaging webhook. Do not assume arbitrary private group chats are available.
+
+These boundaries follow the official platform paths: [Telegram Bot API](https://core.telegram.org/bots/api), [Telegram bot FAQ](https://core.telegram.org/bots/faq), [WhatsApp Cloud API](https://developers.facebook.com/docs/whatsapp/cloud-vs-onprem/), and [WhatsApp webhook verification](https://whatsapp.github.io/WhatsApp-Nodejs-SDK/api-reference/webhooks/start/).
+
+## 19.6 Managed Lens and official-source research
+
+The school-managed MV3 extension in `browser_extension/` is the intended managed-workstation route. Encrypted staff-only attachment upload/storage now exists, but staff selection and the task-bound image-download endpoint remain required before the extension can download two or more private found-item photos, open Google Lens, and return visible result text/links. It never sends raw Lens pages, group text, names, phone numbers, exact GPS, IMEI/serial numbers, IDs, or claim evidence to an agent. UI parsing failure is `UNVERIFIED` and makes no state change.
+
+Lens fields are accepted only when the balanced labeled benchmark reports at least 0.95 exact-match accuracy for that field. Lens confidence is not trusted; fields below threshold are `null` and cannot affect matching. The current implementation abstains by default; adding a capped, transparent validated visual signal to the rule-based score is still required.
+
+Online research is staff-requested and receives only category, possible brand/model, visible color/material, and allowlisted official manufacturer/product/manual URLs. The current code validates and records a staff-supplied result bundle; it does not independently browse yet. The first live implementation should use the managed browser with staff review and does not use the Google Custom Search JSON API; Google says that API is closed to new customers and existing customers must transition by January 1, 2027 ([status](https://developers.google.com/custom-search/v1/overview)).
+
+---
+
+## 19.7 Public place suggestions and private location detail
+
+The lost and found report form may offer a local, approved-campus directory and live public-place suggestions from the Google Maps JavaScript Places library. The report is not restricted to the directory: a user can search a faculty, building, landmark, or other public place, select one result, and continue.
+
+Before an external place lookup, the client removes phone numbers and email addresses, limits the public query to 120 characters, and stops at private-location terms such as block, floor, room, entrance, or near. The selected public place name is saved as `found_location` or `lost_location`; the remaining specific detail is saved only as `private_location_detail`, visible only to staff. Exact map coordinates are never submitted as report data. The map may display an approximate selected area only, with Google-selected points rounded to three decimal places before display.
+
+Live suggestions require a browser-restricted key with billing and the Maps JavaScript API, Places API, and Places API (New) enabled. If the service is unavailable, the local campus directory remains usable and the form reports the configuration issue without fabricating a place result. See [Google's Place setup guide](https://developers.google.com/maps/documentation/javascript/place-get-started) and [Autocomplete Data API](https://developers.google.com/maps/documentation/javascript/place-autocomplete-data).
 
 ---
 
@@ -614,6 +690,10 @@ Honest self-assessment, not a pitch:
 - **No real usage data yet.** All acceptance criteria are tested against synthetic scenarios. Real accuracy (false-match rate, false-negative rate) is unknown until it runs against real campus behavior.
 - **Retention defaults (§16.3) are proposed, not policy.** They need actual sign-off from campus administration/legal before any real deployment; they exist here so the MVP isn't blocked.
 - **Escalation flow is routing, not response.** It notifies staff and shows guidance; it does not integrate with actual campus security dispatch or police systems (correctly out of scope per §4.2, but worth stating plainly so no one overclaims it in a demo).
+- **External connectors are not live provider integrations.** The generic local webhook contract verifies consent, idempotency, and redaction but does not yet parse official Telegram/Meta payloads or complete Meta's verification challenge. Do not enable a school connector until its provider adapter and test asset are complete.
+- **Device evidence and Lens retrieval are incomplete.** Encrypted staff-only image upload, streaming, retention metadata, and audit actions are implemented. There is still no full staff evidence-review UI, photo-selection workflow, task-bound private image retrieval, or Lens-to-score integration. The 95% threshold is unproven and the normalizer correctly abstains by default.
+- **Research is not autonomous.** It validates sanitized, allowlisted result bundles but does not perform an online search yet.
+- **Authentication needs school activation.** Browser-selected roles and `X-User-*` headers are not accepted. OIDC/session code and group mapping exist, but campus IT must supply the application registration, group IDs, and domain policy before live use.
 - **Scope is still ambitious for the timeline in §20.** If Phase 3 or 4 slips, cut Appendix A items first, not the audit log, redaction, or the safety test suite — those are what make this more than a matching app.
 - **Legal/privacy references in §22 are informational, not legal advice** — a real deployment needs actual legal review against Malaysia's PDPA and the institution's own data policy.
 
@@ -653,7 +733,7 @@ LostLink does not assume people are honest. It reduces the opportunity for theft
 
 *(Condensed from v1.0 §9; kept for demo scripting, not required reading for the core spec.)*
 
-- **Finder, low-risk item:** submit → IntakeTriageAgent classifies low-risk → public listing created → optional staff custody → searchable.
+- **Finder, low-risk item:** submit → IntakeTriageAgent classifies low-risk → private handover instruction → staff confirms physical custody → redacted owner-facing candidate may become searchable. A low-risk item is never searchable before custody.
 - **Finder, no handover:** submit phone found → `HANDOVER_PENDING` → reminder at 30 min → no scan by 2 hr → `EXPIRED_UNVERIFIED` → never shown as recoverable → risk score updates per §16.2.
 - **Owner, no match:** submit lost report → MatchingAgent scores nothing above threshold → report stays `OPEN` → owner told plainly "no match found yet."
 - **Owner, weak proof:** claim submitted with a vague answer ("it's black") → `CLAIM_REVIEW_REQUIRED` → staff manually reviews → no auto-release regardless of match score.

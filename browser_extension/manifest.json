@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "LostLink Staff Lens Bridge",
+  "version": "0.1.0",
+  "description": "Managed staff workstation bridge for short-lived LostLink Google Lens tasks.",
+  "action": {
+    "default_title": "LostLink Lens",
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": ["activeTab", "scripting", "storage", "tabs"],
+  "host_permissions": [
+    "http://localhost:3000/*",
+    "https://*.lostlink.edu/*",
+    "https://lens.google.com/*",
+    "https://www.google.com/search*"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["http://localhost:3000/staff/*", "https://*.lostlink.edu/staff/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://lens.google.com/*", "https://www.google.com/search*"],
+      "js": ["lens-content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

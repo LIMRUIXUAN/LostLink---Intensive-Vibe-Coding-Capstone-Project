@@ -1,2 +1,1 @@
-"""Domain services with no web-framework dependencies."""
-
+"""LostLink domain services."""

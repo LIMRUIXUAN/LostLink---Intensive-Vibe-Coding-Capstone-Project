@@ -1,7 +1,0 @@
-"use client";
-import { useEffect, useState } from "react";
-import { api } from "@/lib/api";
-import { StaffNav } from "./StaffNav";
-import { Alert, PageHeader } from "./ui";
-type Flag = { user_id: string; score: number; reason_history: string; contest_contact: string | null };
-export function RiskFlags() { const [flags, setFlags] = useState<Flag[]>([]); const [error, setError] = useState(""); useEffect(() => { api<{ flags: Flag[] }>("/api/admin/risk-flags", {}, "admin").then((data) => setFlags(data.flags)).catch((caught: Error) => setError(caught.message)); }, []); return <div className="dashboard-shell"><StaffNav /><div className="dashboard-main"><PageHeader eyebrow="Human review only" title="Risk flags" description="Risk scores queue submissions for staff review. They never auto-ban, auto-reject, or auto-escalate a person." /><Alert tone="info">Risk scores are triage signals only. Any account or claim consequence requires human review.</Alert>{error && <Alert tone="error">{error}</Alert>}<div className="table-wrap"><table><thead><tr><th>User</th><th>Score</th><th>Reason history</th><th>Contest route</th></tr></thead><tbody>{flags.map((flag) => <tr key={flag.user_id}><td>{flag.user_id}</td><td>{flag.score}</td><td>{JSON.parse(flag.reason_history).length} recorded event(s)</td><td>{flag.contest_contact ?? "Contact Campus Security admin"}</td></tr>)}</tbody></table>{!flags.length && <p className="empty-state">No users are flagged for review.</p>}</div></div></div>; }

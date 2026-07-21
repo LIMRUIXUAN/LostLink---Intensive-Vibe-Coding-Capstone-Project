@@ -2,7 +2,7 @@
 
 Instructions for AI coding agents (Claude Code, Codex, Cursor, etc.) working in this repository. Humans should read `README.md` and `PRD.md` instead — this file is deliberately narrow and keeps only what an agent needs before touching code.
 
-This file is written pre-implementation, alongside `PRD.md` v2.0. Update it as soon as real build/test commands exist — treat edits to this file as part of the same commit as the change that makes it true. Don't let it drift.
+This file is maintained alongside `PRD.md` v2.1. Update it whenever a real build/test command or safety boundary changes — treat edits to this file as part of the same commit as the change that makes it true.
 
 ## 1. What this project is
 
@@ -25,7 +25,7 @@ If you're unsure whether a change touches one of these, treat it as if it does a
 ## 3. Stack (per PRD.md §19)
 
 - Backend: Python, FastAPI
-- Agent orchestration: LangGraph
+- Agent orchestration: deterministic role modules today; LangGraph remains an architecture target, not a current dependency
 - Frontend: React / Next.js
 - DB: SQLite for local dev, Postgres for anything beyond a laptop demo
 - Tool layer: MCP server, tools split by permission tier (agent / staff / admin) per §12
@@ -68,13 +68,14 @@ npm run build
 - One `AGENTS.md`-style invariant violation (§2) is worth blocking a PR over; a style nit is not. Prioritize accordingly.
 - New agents go in `backend/agents/`, one file per agent, named after the role in `PRD.md` §11 (`IntakeTriageAgent`, `RedactionAgent`, etc.) — keep the names identical to the spec so the PRD and the code never drift into different vocabularies for the same thing.
 - New MCP tools go in `backend/mcp_tools/`, grouped by permission tier (`agent_tools.py`, `staff_tools.py`, `admin_tools.py`), matching `PRD.md` §12. A tool's file location *is* its permission boundary in this repo — don't import a staff tool into agent-facing code as a shortcut.
-- State enum values live in exactly one place (`backend/models/states.py` or equivalent) and are imported everywhere else, including the frontend's generated types. Do not hand-copy the enum into another file — that's exactly the schema/state-model mismatch `PRD.md` v1.0 shipped with and v2.0 fixed.
+- State enum values live in exactly one place (`backend/app/models/states.py`) and are the backend authority. The frontend currently mirrors this type manually, so every state edit must update `frontend/src/lib/types.ts` and add a regression check; do not let the labels drift.
 - Prefer explicit, boring code over cleverness in anything touching custody state or release — this system's value proposition is auditability, not elegance.
 
 ## 7. Security
 
 - Never commit `.env` values or real API keys — `.env.example` only, per `PRD.md` §19.3.
 - All staff/admin endpoints require role-based auth checks server-side, not just UI hiding.
+- Connector webhooks require platform signature verification and an active `connector_consents` record. Evidence upload, metadata, content, and deletion routes are staff/admin-only, CSRF-protected, audit-logged, and never registered as agent tools. Lens image/result routes additionally require a short-lived capability token bound to a staff-created item/attachment task and an expiry check.
 - Rate-limit claim-proof submission attempts (brute-force guessing is an explicit threat model item — `PRD.md` Appendix C #13).
 - Any new external MCP server connection should be scoped to the minimum tool set it needs — don't wire a broad external integration into the agent-facing tool list.
 
@@ -84,7 +85,20 @@ npm run build
 - Run `pytest` and `npm run lint` before opening a PR.
 - If a change adds or modifies a state transition, tool permission, or redaction rule, update the corresponding section of `PRD.md` in the same PR — spec and code should not diverge.
 
+## 8.1 External intake, device evidence, and browser boundaries
+
+- A group/channel must explicitly add the bot and show members the current monitoring notice before activation.
+- Store only the normalized/redacted envelope, identifiers, consent reference, source hash, and audit metadata. Raw external text/media is deleted after extraction.
+- `FOUND_SIGNAL` creates a private `HANDOVER_PENDING` item. `LOST_SIGNAL` never impersonates the sender as an owner report; staff may invite a verified LostLink report.
+- `pre_custody_leads` are staff-only suggestions. They never call `search_safe_candidates`, notify owners, create claims, or change `lost_reports.status`.
+- The generic webhook endpoint is a test harness, not a live provider adapter. Do not claim Telegram, WhatsApp, Facebook, or Instagram is active until its official payload parser, signature/challenge verification, consent record, and provider test asset all work.
+- Google Lens is browser-mediated through `browser_extension/`; no Google Lens or Custom Search API is used. Two staff-selected private photos and a short-lived task token are required. UI parsing failure is `UNVERIFIED`, never invented JSON. Encrypted staff upload/storage exists, but the task-bound selected-photo download endpoint is still required before a live Lens task.
+- Lens confidence is not trusted. A field is usable only when its measured labeled-benchmark accuracy is at least 0.95; otherwise it is `null` and cannot affect matching.
+- Online research receives only category/brand/model/color/material and allowlisted official source URLs. Names, contacts, exact location/GPS, group text, proof, serials, and IMEIs are excluded from the persisted query.
+- Find My screenshots, Bluetooth history, serial/IMEI, IDs, cards, exact GPS, and owner phone numbers are staff-only evidence. They must never be sent to Lens, online research, the matching score, agent tools, or a public response. A screenshot is corroboration, never sole proof of ownership.
+
 ## 9. Where to look for more detail
 
 - Full product spec, state machine, data model, matching methodology: `PRD.md`
-- Deferred/Phase 2+ scope: `PRD.md` Appendix A — don't build these into the MVP path without checking with the team first, scope creep is the documented risk (`PRD.md` §21).s
+- External connector, Lens, and research contracts: `PRD.md` §19.5–§19.6, `browser_extension/README.md`, and `docs/WORKFLOW_ALIGNMENT_AUDIT.md`
+- Deferred/Phase 2+ scope: `PRD.md` Appendix A — don't build these into the MVP path without checking with the team first; scope creep is the documented risk (`PRD.md` §21).

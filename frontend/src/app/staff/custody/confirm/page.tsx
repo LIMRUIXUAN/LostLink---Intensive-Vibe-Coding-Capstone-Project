@@ -1,2 +1,2 @@
 import { StaffWorkspace } from "@/components/StaffWorkspace";
-export default function CustodyPage() { return <StaffWorkspace view="custody" />; }
+export default function ConfirmCustodyPage() { return <StaffWorkspace view="custody" />; }

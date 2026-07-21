@@ -1,10 +1,8 @@
-/** @type {import('jest').Config} */
-const config = {
-  preset: "ts-jest",
-  testEnvironment: "jsdom",
-  roots: ["<rootDir>/src"],
-  setupFilesAfterEnv: ["<rootDir>/src/jest.setup.ts"],
-  moduleNameMapper: { "^@/(.*)$": "<rootDir>/src/$1" },
-};
+import nextJest from "next/jest.js";
 
-export default config;
+const createJestConfig = nextJest({ dir: "./" });
+export default createJestConfig({
+  setupFilesAfterEnv: ["<rootDir>/src/jest.setup.ts"],
+  testEnvironment: "jest-environment-jsdom",
+  moduleNameMapper: { "^@/(.*)$": "<rootDir>/src/$1" },
+});

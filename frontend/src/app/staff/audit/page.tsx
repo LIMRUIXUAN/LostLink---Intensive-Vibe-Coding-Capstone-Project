@@ -1,2 +1,2 @@
-import { AuditView } from "@/components/AuditView";
-export default function AuditPage() { return <AuditView />; }
+import { StaffWorkspace } from "@/components/StaffWorkspace";
+export default function StaffAuditPage() { return <StaffWorkspace view="audit" />; }

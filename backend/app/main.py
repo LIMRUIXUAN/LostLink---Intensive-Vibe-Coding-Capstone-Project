@@ -1,384 +1,437 @@
-from contextlib import asynccontextmanager
-from io import BytesIO
+import json
+import os
+import re
+import uuid
+from datetime import datetime, timezone
+from typing import Any
 
-import qrcode
-from fastapi import Depends, FastAPI, File, HTTPException, Query, Response, UploadFile, status
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse, Response
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from .db import connect, init_db
-from .models.schemas import (
-    ClaimCreate, ClaimProofSubmit, CustodyConfirm, DeletionRequestCreate, FoundReportCreate,
-    FoundReportReceipt, LostReportCreate, LostReportReceipt, PublicPreviewRequest, ReleaseRequest,
-    RetentionPolicyPatch, SecurityDeskCreate, SecurityDeskPatch, StaffDecision, StaffUserCreate,
-    StaffUserPatch, StorageUpdate,
-)
-from .models.states import ActorRole
-from .security import Principal, current_principal, require_roles
-from .services.admin import (
-    configure_retention_policy, create_security_desk, create_staff_user, delete_record_where_permitted,
-    get_retention_policy, list_security_desks, list_staff_users, patch_security_desk, patch_staff_user,
-    view_system_risk_flags,
-)
-from .services.attachments import list_private_attachments, read_private_attachment, save_private_attachment
-from .services.claims import create_claim, public_claim_status, submit_proof
-from .services.matching import search_candidates
-from .services.privacy import redact_public_text
-from .services.staff import (
-    confirm_custody, decide_claim, dispose_or_donate, expire_overdue_handovers, flag_due_retention,
-    list_audit, list_queue, release_item, release_review_detail, staff_claim_detail, update_storage,
-    view_secret_evidence,
-)
-from .services.workflows import create_found_report, create_lost_report
-
-
-@asynccontextmanager
-async def lifespan(_: FastAPI):
-    init_db()
-    yield
-
-
-app = FastAPI(
-    title="LostLink API",
-    version="0.1.0",
-    description="Custody-first campus lost-property recovery API",
-    lifespan=lifespan,
-)
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+from .models.states import ClaimStatus, CustodyState, Role
+from .security import Actor, SESSION_COOKIE, admin_actor, create_session, get_actor, require_roles, revoke_session, session_profile, staff_actor
+from .services.evidence import delete_attachment, list_attachments, purge_expired_attachments, read_attachment, upload_attachment
+from .services.external_intake import ingest, verify_signature
+from .services.lens import create_task, save_result
+from .services.oidc import complete_login, login_url
+from .services.research import run_research
+from .services.taxonomy import display_category, public_categories
+from .services.workflows import (
+    build_safe_candidates,
+    confirm_custody,
+    create_claim,
+    create_found,
+    create_lost,
+    decide_claim,
+    now_iso,
+    release_item,
+    submit_claim_proof,
 )
 
 
-def domain_error(exc: Exception):
-    if isinstance(exc, LookupError):
-        raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
-    if isinstance(exc, PermissionError):
-        raise HTTPException(status.HTTP_403_FORBIDDEN, str(exc)) from exc
-    if isinstance(exc, (FileExistsError, RuntimeError)):
-        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
-    if isinstance(exc, OverflowError):
-        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, str(exc), headers={"Retry-After": "3600"}) from exc
-    if isinstance(exc, TimeoutError):
-        raise HTTPException(status.HTTP_410_GONE, str(exc)) from exc
-    if isinstance(exc, ValueError):
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(exc)) from exc
-    raise exc
+init_db()
+app = FastAPI(title="LostLink API", version="0.1.0")
+app.add_middleware(CORSMiddleware, allow_origins=[origin.strip() for origin in os.getenv("LOSTLINK_FRONTEND_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").split(",") if origin.strip()], allow_credentials=True, allow_methods=["GET", "POST", "PATCH", "DELETE"], allow_headers=["Content-Type", "X-CSRF-Token", "X-LostLink-Task-Token", "X-Platform-Signature", "X-LostLink-Test-Principal"])
 
 
-@app.get("/health")
-async def health():
+class FoundReportInput(BaseModel):
+    category: str = Field(min_length=2, max_length=80)
+    description: str = Field(min_length=2, max_length=1000)
+    private_details: str = Field(default="", max_length=1000)
+    private_location_detail: str = Field(default="", max_length=300)
+    found_location: str = Field(min_length=2, max_length=160)
+    found_time: datetime
+
+    @field_validator("category")
+    @classmethod
+    def canonical_category(cls, value: str) -> str:
+        if not re.fullmatch(r"CAT-\d{2}", value):
+            raise ValueError("Use a canonical LostLink category ID from /api/reference/intake-categories.")
+        return value
+
+
+class LostReportInput(BaseModel):
+    category: str = Field(min_length=2, max_length=80)
+    description: str = Field(min_length=2, max_length=1000)
+    private_proof: str = Field(default="", max_length=1000)
+    private_location_detail: str = Field(default="", max_length=300)
+    lost_location: str = Field(min_length=2, max_length=160)
+    lost_time_start: datetime
+    lost_time_end: datetime
+
+    @field_validator("category")
+    @classmethod
+    def canonical_category(cls, value: str) -> str:
+        if not re.fullmatch(r"CAT-\d{2}", value):
+            raise ValueError("Use a canonical LostLink category ID from /api/reference/intake-categories.")
+        return value
+
+
+class ClaimInput(BaseModel):
+    lost_report_id: str
+    found_item_id: str
+    match_score: int = Field(default=0, ge=0, le=100)
+
+
+class ProofInput(BaseModel):
+    proof: str = Field(min_length=1, max_length=1000)
+
+
+class CustodyInput(BaseModel):
+    handover_qr_id: str
+    storage_location: str = Field(min_length=1, max_length=100)
+    condition_notes: str = Field(default="", max_length=500)
+
+
+class DecisionInput(BaseModel):
+    notes: str = Field(default="", max_length=500)
+
+
+class ConnectorInput(BaseModel):
+    platform: str
+    group_id: str
+    notice_version: str
+
+
+class LensTaskInput(BaseModel):
+    found_item_id: str
+    attachment_count: int = Field(ge=2, le=5)
+
+
+class ResearchInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    category: str | None = None
+    possible_brand: str | None = None
+    possible_model: str | None = None
+    color: str | None = None
+    material: str | None = None
+    source_urls: list[str] = Field(default_factory=list)
+
+
+def _fail(message: str, status: int = 400) -> HTTPException:
+    return HTTPException(status_code=status, detail=message)
+
+
+def _row(row) -> dict[str, Any] | None:
+    return dict(row) if row else None
+
+
+@app.get("/api/health")
+def health() -> dict[str, str]:
     return {"status": "ok", "service": "lostlink"}
 
 
-@app.post("/api/found-reports", response_model=FoundReportReceipt, status_code=status.HTTP_201_CREATED)
-async def post_found_report(payload: FoundReportCreate, principal: Principal = Depends(current_principal)):
+@app.get("/api/reference/intake-categories")
+def intake_categories() -> dict[str, object]:
+    return {"categories": public_categories()}
+
+
+@app.get("/api/auth/login")
+async def auth_login(return_to: str = "/"):
     try:
-        return create_found_report(payload, principal.user_id)
-    except Exception as exc:
-        return domain_error(exc)
+        return RedirectResponse(await login_url(return_to), status_code=302)
+    except ValueError as error:
+        raise _fail(str(error), 503) from error
 
 
-@app.post("/api/public-preview")
-async def public_preview(payload: PublicPreviewRequest):
-    return {"public_preview": redact_public_text(payload.description, payload.category)}
+@app.get("/api/auth/callback")
+async def auth_callback(code: str, state: str):
+    try:
+        profile, return_to = await complete_login(code, state)
+        session_id, _, expires = create_session(profile["id"], profile["role"], profile["name"], profile["email"])
+    except Exception as error:
+        raise _fail("School sign-in could not be verified. No LostLink session was created.", 401) from error
+    frontend = os.getenv("LOSTLINK_FRONTEND_ORIGIN", "http://localhost:3000").rstrip("/")
+    response = RedirectResponse(f"{frontend}{return_to}", status_code=303)
+    response.set_cookie(SESSION_COOKIE, session_id, httponly=True, secure=os.getenv("LOSTLINK_ENV", "development").casefold() == "production", samesite="lax", max_age=max(1, int((datetime.fromisoformat(expires) - datetime.now(timezone.utc)).total_seconds())), path="/")
+    return response
+
+
+@app.get("/api/auth/me")
+def auth_me(request: Request, actor: Actor = Depends(get_actor)) -> dict[str, str]:
+    return session_profile(actor, request)
+
+
+@app.post("/api/auth/logout")
+def auth_logout(request: Request, actor: Actor = Depends(require_roles(Role.MEMBER, Role.STAFF, Role.ADMIN, csrf=True))):
+    revoke_session(request)
+    response = Response(status_code=204)
+    response.delete_cookie(SESSION_COOKIE, path="/")
+    return response
 
 
 @app.get("/api/public/landing-stats")
-async def public_landing_stats():
-    with connect() as db:
-        returned_count = db.execute(
-            "SELECT COUNT(*) as count FROM found_items WHERE custody_status = 'RELEASED'"
-        ).fetchone()["count"]
-        recent_row = db.execute(
-            "SELECT id, category, public_description, custody_status FROM found_items WHERE custody_status = 'IN_CUSTODY' ORDER BY created_at DESC LIMIT 1"
-        ).fetchone()
-    return {"total_returned": returned_count, "recent_item": dict(recent_row) if recent_row else None}
+def landing_stats() -> dict[str, Any]:
+    connection = connect()
+    released = connection.execute("SELECT COUNT(*) AS count FROM found_items WHERE custody_status = 'RELEASED'").fetchone()["count"]
+    recent = connection.execute("SELECT * FROM found_items WHERE custody_status IN ('IN_CUSTODY', 'CLAIM_PENDING', 'CLAIM_REVIEW_REQUIRED') ORDER BY created_at DESC LIMIT 1").fetchone()
+    connection.close()
+    return {"total_returned": released, "recent_item": {"id": recent["id"], "category": display_category(recent["category"]), "category_id": recent["category"], "public_description": recent["public_description"], "custody_status": recent["custody_status"]} if recent else None}
 
 
-@app.get("/api/found-reports/{item_id}")
-async def get_found_report(item_id: str, principal: Principal = Depends(current_principal)):
-    with connect() as db:
-        row = db.execute(
-            "SELECT id, category, public_description, custody_status, handover_qr_id, handover_expires_at, reported_by FROM found_items WHERE id = ?",
-            (item_id,),
-        ).fetchone()
-    if not row or (principal.role not in {ActorRole.STAFF, ActorRole.ADMIN} and row["reported_by"] != principal.user_id):
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Report not found")
-    result = {key: row[key] for key in ("id", "category", "public_description", "custody_status", "handover_qr_id", "handover_expires_at")}
-    if principal.role in {ActorRole.STAFF, ActorRole.ADMIN}:
-        result["attachments"] = list_private_attachments("found_item", item_id)
-    return result
-
-
-@app.get("/api/found-reports/{item_id}/qr")
-async def handover_qr(item_id: str, principal: Principal = Depends(current_principal)):
-    with connect() as db:
-        row = db.execute("SELECT handover_qr_id, reported_by FROM found_items WHERE id = ?", (item_id,)).fetchone()
-    if not row or (principal.role not in {ActorRole.STAFF, ActorRole.ADMIN} and row["reported_by"] != principal.user_id):
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Report not found")
-    if not row["handover_qr_id"]:
-        raise HTTPException(status.HTTP_409_CONFLICT, "Escalated reports do not receive a handover QR")
-    image = qrcode.make(f"lostlink:handover:{row['handover_qr_id']}")
-    output = BytesIO()
-    image.save(output, format="PNG")
-    return Response(output.getvalue(), media_type="image/png")
-
-
-@app.post("/api/found-reports/{item_id}/attachments", status_code=status.HTTP_201_CREATED)
-async def post_found_attachment(
-    item_id: str,
-    file: UploadFile = File(...),
-    principal: Principal = Depends(current_principal),
-):
+@app.post("/api/found-reports")
+def found_report(payload: FoundReportInput, actor: Actor = Depends(require_roles(Role.MEMBER, Role.STAFF, Role.ADMIN, csrf=True))):
     try:
-        raw = await file.read(5 * 1024 * 1024 + 1)
-        return save_private_attachment("found_item", item_id, principal, raw, file.content_type)
-    except Exception as exc:
-        return domain_error(exc)
+        return create_found({**payload.model_dump(), "found_time": payload.found_time.isoformat()}, actor)
+    except Exception as error:
+        raise _fail(str(error)) from error
 
 
-@app.post("/api/lost-reports", response_model=LostReportReceipt, status_code=status.HTTP_201_CREATED)
-async def post_lost_report(payload: LostReportCreate, principal: Principal = Depends(current_principal)):
+@app.post("/api/lost-reports")
+def lost_report(payload: LostReportInput, actor: Actor = Depends(require_roles(Role.MEMBER, Role.STAFF, Role.ADMIN, csrf=True))):
     try:
-        return create_lost_report(payload, principal.user_id)
-    except Exception as exc:
-        return domain_error(exc)
-
-
-@app.post("/api/lost-reports/{report_id}/attachments", status_code=status.HTTP_201_CREATED)
-async def post_lost_attachment(
-    report_id: str,
-    file: UploadFile = File(...),
-    principal: Principal = Depends(current_principal),
-):
-    try:
-        raw = await file.read(5 * 1024 * 1024 + 1)
-        return save_private_attachment("lost_report", report_id, principal, raw, file.content_type)
-    except Exception as exc:
-        return domain_error(exc)
+        return create_lost({**payload.model_dump(), "lost_time_start": payload.lost_time_start.isoformat(), "lost_time_end": payload.lost_time_end.isoformat()}, actor)
+    except Exception as error:
+        raise _fail(str(error)) from error
 
 
 @app.get("/api/lost-reports/{report_id}/matches")
-async def get_matches(report_id: str, principal: Principal = Depends(current_principal)):
-    with connect() as db:
-        report = db.execute("SELECT owner_id FROM lost_reports WHERE id = ?", (report_id,)).fetchone()
-        if not report or (principal.role not in {ActorRole.STAFF, ActorRole.ADMIN} and report["owner_id"] != principal.user_id):
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "Lost report not found")
-        try:
-            return {"lost_report_id": report_id, "matches": search_candidates(db, report_id)}
-        except Exception as exc:
-            return domain_error(exc)
+def lost_matches(report_id: str, actor: Actor = Depends(require_roles(Role.MEMBER, Role.STAFF, Role.ADMIN))):
+    connection = connect()
+    report = connection.execute("SELECT owner_id FROM lost_reports WHERE id = ?", (report_id,)).fetchone()
+    connection.close()
+    if not report or (actor.role == Role.MEMBER and report["owner_id"] != actor.id):
+        raise _fail("Report not found.", 404)
+    return {"matches": build_safe_candidates(report_id)}
 
 
-@app.post("/api/claims", status_code=status.HTTP_201_CREATED)
-async def post_claim(payload: ClaimCreate, principal: Principal = Depends(current_principal)):
+@app.get("/api/lost-reports/{report_id}/matches/{found_item_id}")
+def public_match(report_id: str, found_item_id: str, actor: Actor = Depends(require_roles(Role.MEMBER, Role.STAFF, Role.ADMIN))):
+    connection = connect()
+    report = connection.execute("SELECT owner_id FROM lost_reports WHERE id = ?", (report_id,)).fetchone()
+    connection.close()
+    if not report or (actor.role == Role.MEMBER and report["owner_id"] != actor.id):
+        raise _fail("Report not found.", 404)
+    candidate = next((entry for entry in build_safe_candidates(report_id) if entry["item"]["found_item_id"] == found_item_id), None)
+    if not candidate:
+        raise _fail("This item is not available as a possible match for this report.", 404)
+    item = candidate["item"]
+    return {"found_item_id": item["found_item_id"], "category": item["category"], "public_description": item["public_description"], "found_location": item["approximate_location"], "found_time": item["broad_found_time"], "custody_status": item["custody_status"]}
+
+
+@app.post("/api/claims")
+def claim(payload: ClaimInput, actor: Actor = Depends(require_roles(Role.MEMBER, Role.STAFF, Role.ADMIN, csrf=True))):
     try:
-        return create_claim(payload.lost_report_id, payload.found_item_id, principal.user_id)
-    except Exception as exc:
-        return domain_error(exc)
+        return create_claim(payload.model_dump(), actor)
+    except Exception as error:
+        raise _fail(str(error)) from error
 
 
 @app.post("/api/claims/{claim_id}/proof")
-async def post_claim_proof(claim_id: str, payload: ClaimProofSubmit, principal: Principal = Depends(current_principal)):
+def proof(claim_id: str, payload: ProofInput, actor: Actor = Depends(require_roles(Role.MEMBER, Role.STAFF, Role.ADMIN, csrf=True))):
     try:
-        return submit_proof(claim_id, principal.user_id, payload.proof)
-    except Exception as exc:
-        return domain_error(exc)
+        return submit_claim_proof(claim_id, payload.proof, actor)
+    except Exception as error:
+        raise _fail(str(error)) from error
 
 
 @app.get("/api/claims/{claim_id}/status")
-async def get_claim_status(claim_id: str, principal: Principal = Depends(current_principal)):
-    try:
-        return public_claim_status(claim_id, principal.user_id)
-    except Exception as exc:
-        return domain_error(exc)
+def claim_status(claim_id: str, actor: Actor = Depends(get_actor)):
+    connection = connect()
+    claim_row = connection.execute("SELECT * FROM claims WHERE id = ?", (claim_id,)).fetchone()
+    if not claim_row:
+        connection.close(); raise _fail("Claim not found.", 404)
+    if actor.role == Role.MEMBER and claim_row["claimant_id"] != actor.id:
+        connection.close(); raise _fail("Claim not found.", 404)
+    item = connection.execute("SELECT custody_status, category FROM found_items WHERE id = ?", (claim_row["found_item_id"],)).fetchone()
+    connection.close()
+    return {"claim_id": claim_row["id"], "claim_status": claim_row["claim_status"], "item_state": item["custody_status"] if item else None, "category": display_category(item["category"]) if item else None, "question": claim_row["question"], "attempts": claim_row["attempts"], "next_step": "Campus staff control verification and release. Do not contact a finder directly."}
 
 
 @app.get("/api/my/reports")
-async def my_reports(principal: Principal = Depends(current_principal)):
-    with connect() as db:
-        found = [dict(row) for row in db.execute(
-            """SELECT id, category, public_description, custody_status, handover_expires_at, created_at
-               FROM found_items WHERE reported_by = ? ORDER BY created_at DESC""", (principal.user_id,)).fetchall()]
-        lost = [dict(row) for row in db.execute(
-            """SELECT id, category, description, lost_location, status, created_at
-               FROM lost_reports WHERE owner_id = ? ORDER BY created_at DESC""", (principal.user_id,)).fetchall()]
-        claims = [dict(row) for row in db.execute(
-            """SELECT id, found_item_id, claim_status, created_at FROM claims
-               WHERE claimant_id = ? ORDER BY created_at DESC""", (principal.user_id,)).fetchall()]
-    return {"found": found, "lost": lost, "claims": claims}
-
-
-staff_dependency = require_roles(ActorRole.STAFF, ActorRole.ADMIN)
-admin_dependency = require_roles(ActorRole.ADMIN)
+def my_reports(actor: Actor = Depends(get_actor)):
+    connection = connect()
+    found = connection.execute("SELECT id, category, public_description, custody_status, created_at FROM found_items WHERE reported_by = ? ORDER BY created_at DESC", (actor.id,)).fetchall()
+    lost = connection.execute("SELECT id, category, description, status, created_at FROM lost_reports WHERE owner_id = ? ORDER BY created_at DESC", (actor.id,)).fetchall()
+    claims = connection.execute("SELECT id, found_item_id, claim_status, created_at FROM claims WHERE claimant_id = ? ORDER BY created_at DESC", (actor.id,)).fetchall()
+    connection.close()
+    def present(row):
+        value = dict(row)
+        value["category_id"] = value["category"]
+        value["category"] = display_category(value["category"])
+        return value
+    return {"found": [present(row) for row in found], "lost": [present(row) for row in lost], "claims": [dict(row) for row in claims]}
 
 
 @app.get("/api/staff/overview")
-async def staff_overview(_: Principal = Depends(staff_dependency)):
-    expire_overdue_handovers()
-    flag_due_retention()
-    return list_queue()
+def staff_overview(actor: Actor = Depends(staff_actor)):
+    connection = connect()
+    pending = connection.execute("SELECT * FROM found_items WHERE custody_status IN ('FOUND_REPORTED', 'HANDOVER_PENDING') ORDER BY created_at DESC").fetchall()
+    inventory = connection.execute("SELECT * FROM found_items WHERE custody_status IN ('IN_CUSTODY', 'CLAIM_PENDING', 'CLAIM_REVIEW_REQUIRED', 'LOCKED_DISPUTE') ORDER BY created_at DESC").fetchall()
+    claims = connection.execute("SELECT id, found_item_id, claimant_id, claim_status, match_score, created_at FROM claims ORDER BY created_at DESC").fetchall()
+    escalations = connection.execute("SELECT * FROM found_items WHERE custody_status = 'ESCALATED_SECURITY' ORDER BY created_at DESC").fetchall()
+    retention = connection.execute("SELECT * FROM found_items WHERE custody_status = 'UNCLAIMED_RETENTION' ORDER BY retention_deadline").fetchall()
+    connection.close()
+    def compact(row):
+        return {"id": row["id"], "category": display_category(row["category"]), "category_id": row["category"], "custody_status": row["custody_status"], "risk_level": row["risk_level"], "handover_qr_id": row["handover_qr_id"], "storage_location": row["storage_location"], "private_location_detail": row["private_location_detail"], "created_at": row["created_at"]}
+    return {"pending_handovers": [compact(row) for row in pending], "inventory": [compact(row) for row in inventory], "claims": [dict(row) for row in claims], "escalations": [compact(row) for row in escalations], "retention": [compact(row) for row in retention]}
 
 
 @app.post("/api/staff/custody/confirm")
-async def post_custody(payload: CustodyConfirm, principal: Principal = Depends(staff_dependency)):
+def custody(payload: CustodyInput, actor: Actor = Depends(require_roles(Role.STAFF, Role.ADMIN, csrf=True))):
     try:
-        return confirm_custody(payload.handover_qr_id, payload.storage_location, payload.condition_notes, principal.user_id)
-    except Exception as exc:
-        return domain_error(exc)
-
-
-@app.post("/api/staff/items/{item_id}/storage")
-async def post_storage(item_id: str, payload: StorageUpdate, principal: Principal = Depends(staff_dependency)):
-    try:
-        return update_storage(item_id, payload.storage_location, principal.user_id)
-    except Exception as exc:
-        return domain_error(exc)
-
-
-@app.get("/api/staff/items/{item_id}/secret-evidence")
-async def get_secret_evidence(item_id: str, _: Principal = Depends(staff_dependency)):
-    try:
-        return view_secret_evidence(item_id)
-    except Exception as exc:
-        return domain_error(exc)
+        return confirm_custody(payload.model_dump(), actor)
+    except Exception as error:
+        raise _fail(str(error)) from error
 
 
 @app.post("/api/staff/claims/{claim_id}/approve")
-async def approve_claim(claim_id: str, payload: StaffDecision, principal: Principal = Depends(staff_dependency)):
+def approve(claim_id: str, payload: DecisionInput, actor: Actor = Depends(require_roles(Role.STAFF, Role.ADMIN, csrf=True))):
     try:
-        return decide_claim(claim_id, True, payload.notes, principal.user_id)
-    except Exception as exc:
-        return domain_error(exc)
-
-
-@app.get("/api/staff/claims/{claim_id}")
-async def get_staff_claim(claim_id: str, _: Principal = Depends(staff_dependency)):
-    try:
-        return staff_claim_detail(claim_id)
-    except Exception as exc:
-        return domain_error(exc)
+        return decide_claim(claim_id, ClaimStatus.APPROVED, actor)
+    except Exception as error:
+        raise _fail(str(error)) from error
 
 
 @app.post("/api/staff/claims/{claim_id}/reject")
-async def reject_claim(claim_id: str, payload: StaffDecision, principal: Principal = Depends(staff_dependency)):
+def reject(claim_id: str, payload: DecisionInput, actor: Actor = Depends(require_roles(Role.STAFF, Role.ADMIN, csrf=True))):
     try:
-        return decide_claim(claim_id, False, payload.notes, principal.user_id)
-    except Exception as exc:
-        return domain_error(exc)
-
-
-@app.get("/api/staff/items/{item_id}/release-review")
-async def get_release_review(item_id: str, claim_id: str = Query(...), _: Principal = Depends(staff_dependency)):
-    try:
-        return release_review_detail(item_id, claim_id)
-    except Exception as exc:
-        return domain_error(exc)
+        return decide_claim(claim_id, ClaimStatus.REJECTED, actor)
+    except Exception as error:
+        raise _fail(str(error)) from error
 
 
 @app.post("/api/staff/items/{item_id}/release")
-async def post_release(item_id: str, payload: ReleaseRequest, principal: Principal = Depends(staff_dependency)):
+def release(item_id: str, payload: dict, actor: Actor = Depends(require_roles(Role.STAFF, Role.ADMIN, csrf=True))):
+    if not payload.get("claim_id") or not payload.get("verified_identity"):
+        raise _fail("Staff must verify the claimant and provide the approved claim ID.")
     try:
-        return release_item(item_id, payload.claim_id, payload.physical_identity_verified, principal.user_id)
-    except Exception as exc:
-        return domain_error(exc)
-
-
-@app.get("/api/staff/attachments/{attachment_id}/content")
-async def get_staff_attachment_content(attachment_id: str, _: Principal = Depends(staff_dependency)):
-    try:
-        content, mime_type = read_private_attachment(attachment_id)
-        return Response(content, media_type=mime_type)
-    except Exception as exc:
-        return domain_error(exc)
+        return release_item(item_id, payload["claim_id"], actor)
+    except Exception as error:
+        raise _fail(str(error), 409) from error
 
 
 @app.get("/api/staff/audit-log")
-async def get_audit(limit: int = Query(default=200, ge=1, le=1000), _: Principal = Depends(staff_dependency)):
-    return {"entries": list_audit(limit)}
+def audit_log(actor: Actor = Depends(staff_actor)):
+    connection = connect(); rows = connection.execute("SELECT * FROM audit_logs ORDER BY timestamp DESC LIMIT 200").fetchall(); connection.close()
+    return {"entries": [dict(row) for row in rows]}
 
 
-@app.post("/api/staff/items/{item_id}/dispose")
-async def post_disposition(item_id: str, payload: StaffDecision, principal: Principal = Depends(staff_dependency)):
+@app.get("/api/staff/external-intakes")
+def external_intakes(actor: Actor = Depends(staff_actor)):
+    connection = connect(); intakes = connection.execute("SELECT * FROM external_intakes ORDER BY created_at DESC").fetchall(); leads = connection.execute("SELECT * FROM pre_custody_leads ORDER BY created_at DESC").fetchall(); connection.close()
+    return {"intakes": [dict(row) for row in intakes], "pre_custody_leads": [dict(row) for row in leads]}
+
+
+@app.get("/api/staff/items/{item_id}/attachments")
+def staff_attachments(item_id: str, actor: Actor = Depends(staff_actor)):
+    return {"attachments": list_attachments(item_id)}
+
+
+@app.post("/api/staff/items/{item_id}/attachments")
+async def upload_staff_attachment(item_id: str, file: UploadFile = File(...), kind: str = Form("found_photo"), privacy_confirmed: bool = Form(False), actor: Actor = Depends(require_roles(Role.STAFF, Role.ADMIN, csrf=True))):
     try:
-        return dispose_or_donate(item_id, payload.notes, principal.user_id, principal.role)
-    except Exception as exc:
-        return domain_error(exc)
+        # Read one extra byte to make the limit deterministic for streamed forms.
+        data = await file.read(10 * 1024 * 1024 + 1)
+        return upload_attachment(item_id, kind, file.filename or "evidence", file.content_type, data, actor, privacy_confirmed)
+    except Exception as error:
+        raise _fail(str(error)) from error
 
 
-@app.get("/api/admin/staff")
-async def admin_list_staff(_: Principal = Depends(admin_dependency)):
-    return {"staff": list_staff_users()}
-
-
-@app.post("/api/admin/staff", status_code=status.HTTP_201_CREATED)
-async def admin_create_staff(payload: StaffUserCreate, principal: Principal = Depends(admin_dependency)):
+@app.get("/api/staff/attachments/{attachment_id}/content")
+def attachment_content(attachment_id: str, actor: Actor = Depends(staff_actor)):
     try:
-        return create_staff_user(payload.user_id, payload.display_name, payload.role, payload.status, payload.home_desk_id, principal.user_id)
-    except Exception as exc:
-        return domain_error(exc)
+        content, content_type = read_attachment(attachment_id, actor)
+        return Response(content=content, media_type=content_type, headers={"Cache-Control": "no-store", "Content-Disposition": "inline"})
+    except Exception as error:
+        raise _fail(str(error), 404) from error
 
 
-@app.patch("/api/admin/staff")
-async def admin_patch_staff(payload: StaffUserPatch, principal: Principal = Depends(admin_dependency)):
+@app.delete("/api/staff/attachments/{attachment_id}")
+def remove_attachment(attachment_id: str, actor: Actor = Depends(require_roles(Role.STAFF, Role.ADMIN, csrf=True))):
     try:
-        return patch_staff_user(payload.user_id, principal.user_id, display_name=payload.display_name,
-                                role=payload.role, status=payload.status, home_desk_id=payload.home_desk_id)
-    except Exception as exc:
-        return domain_error(exc)
+        delete_attachment(attachment_id, actor)
+        return Response(status_code=204)
+    except Exception as error:
+        raise _fail(str(error), 404) from error
 
 
-@app.get("/api/admin/security-desks")
-async def admin_list_desks(_: Principal = Depends(admin_dependency)):
-    return {"desks": list_security_desks()}
+def _lens_bridge_enabled() -> bool:
+    # Test mode retains the threshold-abstention contract. A live bridge stays
+    # unavailable until a later, task-bound selected-photo implementation.
+    return os.getenv("LOSTLINK_AUTH_MODE", "").casefold() == "test" or os.getenv("LOSTLINK_ENABLE_LENS_BRIDGE", "").casefold() == "true"
 
 
-@app.post("/api/admin/security-desks", status_code=status.HTTP_201_CREATED)
-async def admin_create_desk(payload: SecurityDeskCreate, principal: Principal = Depends(admin_dependency)):
+@app.post("/api/staff/lens/tasks")
+def lens_task(payload: LensTaskInput, actor: Actor = Depends(require_roles(Role.STAFF, Role.ADMIN, csrf=True))):
+    if not _lens_bridge_enabled():
+        raise _fail("The Lens bridge is disabled until task-bound selected-photo download is implemented.", 409)
     try:
-        return create_security_desk(payload.name, payload.location, payload.active, principal.user_id)
-    except Exception as exc:
-        return domain_error(exc)
+        return create_task(payload.found_item_id, payload.attachment_count)
+    except Exception as error:
+        raise _fail(str(error)) from error
 
 
-@app.patch("/api/admin/security-desks")
-async def admin_patch_desk(payload: SecurityDeskPatch, principal: Principal = Depends(admin_dependency)):
+@app.post("/api/staff/lens/results")
+def lens_result(task_id: str, bundle: dict, token: str | None = Header(default=None, alias="X-LostLink-Task-Token"), actor: Actor = Depends(require_roles(Role.STAFF, Role.ADMIN, csrf=True))):
+    if not _lens_bridge_enabled():
+        raise _fail("The Lens bridge is disabled until task-bound selected-photo download is implemented.", 409)
+    if not token:
+        raise _fail("A short-lived Lens task token is required.", 401)
     try:
-        return patch_security_desk(payload.desk_id, principal.user_id, name=payload.name,
-                                   location=payload.location, active=payload.active)
-    except Exception as exc:
-        return domain_error(exc)
+        return save_result(task_id, token, bundle)
+    except Exception as error:
+        raise _fail(str(error), 401) from error
 
 
-@app.get("/api/admin/policies/retention")
-async def admin_retention_policy(_: Principal = Depends(admin_dependency)):
-    return {"policies": get_retention_policy()}
-
-
-@app.patch("/api/admin/policies/retention")
-async def admin_patch_retention(payload: RetentionPolicyPatch, principal: Principal = Depends(admin_dependency)):
+@app.post("/api/staff/research")
+def research(payload: ResearchInput, actor: Actor = Depends(require_roles(Role.STAFF, Role.ADMIN, csrf=True))):
     try:
-        return {"policies": configure_retention_policy(principal.user_id, **payload.model_dump())}
-    except Exception as exc:
-        return domain_error(exc)
+        return run_research(payload.model_dump(), actor.id)
+    except Exception as error:
+        raise _fail(str(error)) from error
 
 
-@app.post("/api/admin/records/{record_id}/delete-request", status_code=status.HTTP_201_CREATED)
-async def admin_delete_request(record_id: str, payload: DeletionRequestCreate, principal: Principal = Depends(admin_dependency)):
+@app.post("/api/webhooks/{platform}")
+async def webhook(platform: str, request: Request, x_platform_signature: str | None = Header(default=None, alias="X-Platform-Signature")):
+    if platform not in {"telegram", "whatsapp", "facebook", "instagram"}:
+        raise _fail("Unsupported connector.", 404)
+    body = await request.body()
+    if not verify_signature(platform, body, x_platform_signature):
+        raise _fail("Invalid webhook signature.", 401)
     try:
-        return delete_record_where_permitted(record_id, payload.record_type, payload.reason, principal.user_id)
-    except Exception as exc:
-        return domain_error(exc)
+        return ingest(platform, json.loads(body))
+    except PermissionError as error:
+        raise _fail(str(error), 403) from error
+    except Exception as error:
+        raise _fail(str(error)) from error
+
+
+@app.get("/api/admin/connectors/consents")
+def consents(actor: Actor = Depends(admin_actor)):
+    connection = connect(); rows = connection.execute("SELECT * FROM connector_consents ORDER BY activated_at DESC").fetchall(); connection.close()
+    return {"consents": [dict(row) for row in rows]}
+
+
+@app.post("/api/admin/connectors/consents")
+def create_consent(payload: ConnectorInput, actor: Actor = Depends(require_roles(Role.ADMIN, csrf=True))):
+    connection = connect(); consent_id = str(uuid.uuid4()); activated = now_iso()
+    try:
+        connection.execute("INSERT INTO connector_consents VALUES (?, ?, ?, ?, ?, 1, ?)", (consent_id, payload.platform, payload.group_id, payload.notice_version, actor.id, activated)); connection.commit()
+    except Exception as error:
+        connection.rollback(); connection.close(); raise _fail("A consent record already exists for this platform and group.") from error
+    connection.close(); return {"id": consent_id, "platform": payload.platform, "group_id": payload.group_id, "notice_version": payload.notice_version, "active": True, "activated_at": activated}
+
+
+@app.patch("/api/admin/connectors/consents/{consent_id}")
+def update_consent(consent_id: str, active: bool, actor: Actor = Depends(require_roles(Role.ADMIN, csrf=True))):
+    connection = connect(); connection.execute("UPDATE connector_consents SET active = ? WHERE id = ?", (int(active), consent_id)); connection.commit(); connection.close(); return {"id": consent_id, "active": active}
 
 
 @app.get("/api/admin/risk-flags")
-async def risk_flags(_: Principal = Depends(admin_dependency)):
-    return view_system_risk_flags()
+def risk_flags(actor: Actor = Depends(admin_actor)):
+    connection = connect(); rows = connection.execute("SELECT * FROM risk_flags ORDER BY created_at DESC").fetchall(); connection.close(); return {"flags": [dict(row) for row in rows]}
 
 
 @app.get("/api/admin/audit-export")
-async def audit_export(_: Principal = Depends(admin_dependency)):
-    return {"entries": list_audit(10000)}
+def audit_export(actor: Actor = Depends(admin_actor)):
+    return audit_log(actor)
+
+
+@app.post("/api/admin/evidence/purge-expired")
+def purge_evidence(actor: Actor = Depends(require_roles(Role.ADMIN, csrf=True))):
+    return {"purged": purge_expired_attachments(actor)}

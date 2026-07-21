@@ -1,2 +1,1 @@
 """LostLink backend package."""
-

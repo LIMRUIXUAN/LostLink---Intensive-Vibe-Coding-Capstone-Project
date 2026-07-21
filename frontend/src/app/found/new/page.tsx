@@ -1,2 +1,2 @@
 import { ReportWizard } from "@/components/ReportWizard";
-export default function FoundReportPage() { return <ReportWizard mode="found" />; }
+export default function NewFoundReportPage() { return <ReportWizard mode="found" />; }
